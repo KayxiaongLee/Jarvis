@@ -1,0 +1,86 @@
+# Buddy settings. To change something just for yourself without editing this
+# file, put the same keys in buddy/config.local.yaml; they override these.
+
+user_name: Kaylum
+# How Buddy should refer to you when talking about you, e.g. "he/him", "she/her" or "they/them".
+# Left empty, Buddy uses your name instead (small models otherwise guess, sometimes wrongly).
+user_pronouns: ""
+
+llm:
+  model: qwen3.5:4b        # Only this model is kept loaded in Ollama.
+  history_turns: 20        # Back-and-forths remembered. When full, the oldest half is dropped
+                           # in one go, and that one reply is slower (the model re-reads everything).
+  context_tokens: 8192     # How much the model can hold at once (memory + tool results).
+  max_reply_tokens: 160
+  temperature: 0.7
+
+stt:
+  model: nemo-parakeet-tdt-0.6b-v3
+  quantization: int8
+  chinese: true            # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
+  sensevoice_dir: models/sensevoice/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09
+
+tts:
+  engine: kokoro           # kokoro or piper
+  kokoro_model: models/kokoro/kokoro-v1.0.int8.onnx
+  kokoro_voices: models/kokoro/voices-v1.0.bin
+  voice: af_heart
+  speed: 1.0               # Above 1.0 talks faster (and needs a little less CPU).
+  piper_model: models/piper/en_US-lessac-medium.onnx
+  chinese: true            # Speak Chinese replies with Kokoro's Chinese model.
+  zh_model: models/kokoro-zh/kokoro-v1.1-zh.fp16.onnx   # Not the int8 one: 10x slower here.
+  zh_voices: models/kokoro-zh/voices-v1.1-zh.bin
+  zh_config: models/kokoro-zh/config.json
+  zh_voice: zf_001         # zf_001-zf_099 are female voices, zm_009-zm_100 male.
+  first_chunk_max_words: 8 # Start speaking after this many words if no comma comes first.
+  later_chunks: grow       # grow: pieces grow ~8, 16, 32 words (fewest pauses in testing);
+                           # sentence: whole sentences; clause: also cut at commas.
+  pause_between_chunks: 0.12
+
+audio:
+  push_to_talk_key: ctrl_r # Hold this key to talk. Names: ctrl_r, alt_r, f8, f9, ...
+  input_device: null       # null = Windows default microphone
+  output_device: null      # null = Windows default speakers
+  min_seconds: 0.3         # Ignore key taps shorter than this.
+
+face:
+  enabled: true
+
+wake:
+  enabled: true            # Listen for the wake word all the time (push-to-talk still works).
+  phrases: ["hey buddy", "你好巴迪"]
+  variants:                # Other ways people say it (heard 38 of 40 test clips, up from 35).
+    hey buddy: ["HH EY1 B AH1 T IY0", "HH EY0 B AH1 D IY0", "HH EY1 B AH0 D IY0", "HH EY1 B AA1 D IY0"]
+  threshold: 0.25          # Lower = wakes more easily (and by mistake more often).
+  boost: 1.5               # Higher = favours the wake phrase more.
+  model_dir: models/kws/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20
+
+hands_free:
+  # How long you must be quiet before Buddy answers. Each value gets ~0.25 s more while the
+  # voice detector decides it's silence. Kaylum chose a few seconds even after a finished
+  # sentence, so there's room to start another one: about 2 s, and about 3 s when what you've
+  # said so far is clearly unfinished (judged from the words, buddy/turn.py). Lower the first
+  # three for quicker replies (the old values were 0.5, 1.0 and 1.6).
+  silence_to_end_s: 1.75   # a question ("What time is it?")
+  statement_pause_s: 1.75  # a sentence the recogniser heard end ("It's going alright.")
+  unsure_pause_s: 1.75     # no full stop heard ("...ready to get started then")
+  max_pause_s: 2.75        # clearly mid-sentence ("So what we're gonna do is", "...it takes to")
+  # Optional extra check: Pipecat's Smart Turn v3.2 model (BSD licence, downloaded to
+  # models/turn/) must also judge a question finished before the short pause applies. Off:
+  # on Kaylum's laptop-mic recordings it made replies slower (1.46 s median wait instead of
+  # 1.10 s) without saving any extra sentences (bench/bench_pauses.py). To try it, set:
+  #   turn_model: models/turn/smart-turn-v3.2-cpu.onnx
+  turn_model: ""
+  turn_threshold: 0.5
+  max_question_s: 30       # Longest single turn (several sentences with pauses fit).
+  start_timeout_s: 5       # Give up if nothing is said this long after the wake word.
+  follow_up_s: 8           # After a reply, listen this long for a follow-up without the
+                           # wake word (the face shows "listening"). 0 turns this off.
+  chime: true              # Short chime when the wake word is heard.
+  vad_model: models/vad/silero_vad.onnx
+  vad_threshold: 0.5
+
+tools:
+  home_city: ""            # Used for weather when you don't name a place, e.g. "London".
+  search_results: 3        # Fewer, shorter results = Buddy answers sooner.
+  page_chars: 1500         # How much of a web page Buddy reads.

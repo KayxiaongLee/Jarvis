@@ -1,0 +1,348 @@
+# Desktop Buddy: Architecture and Build Plan
+
+Written 4 December 2026. This is the starting design. Update it as the benchmarks in Phase 1 come in.
+
+## Progress
+
+- **4 Dec 2026: display test passed.** [firmware/display_test](../firmware/display_test) shows the colour check and the animated eyes correctly on the XIAO ESP32S3 + 1.28" GC9A01 display, wired as in the pin plan below. The working display settings are: colour inversion on, normal red-green-blue order, 40 MHz SPI.
+- **5 Dec 2026: Phase 0 done, Phase 1 benchmarks done.** Ollama, Qwen3.5 2B and 4B, and the Python environment are installed. Results are in [benchmarks.md](benchmarks.md). Picks so far: **Parakeet** for speech-to-text (3× faster than Whisper at the same accuracy) and **Qwen3.5 4B** for the language model. For the voice it's **Kokoro or Piper**. Measured on the real pipeline, Piper gives the first sound in 2.3 s and runs smoothly. Kokoro takes 4.4 s and stutters, because it competes with the model for the CPU (see benchmarks.md).
+- **5 Dec 2026: voice decision. Kokoro (int8, voice `af_heart`), stutter accepted.** Kaylum chose Kokoro's more natural sound over Piper's speed, knowing it means about 4.4 s to the first sound and about 2.5 s of stutter per reply on this laptop. The voice engine will be a setting, so Piper or a faster computer stays an easy switch. Phase 2 starts the first chunk at the first comma (or 6 words), and also tries the cheap untested tweaks: shorter replies and Kokoro's speed setting.
+- **5 Dec 2026: Phase 2 built** ([buddy/](../buddy), how to run it in [buddy/README.md](../buddy/README.md)). It has push-to-talk on Right Ctrl, plus typing, `say` and recording-input modes. The face window shows 4 states and 7 moods driven by emotion tags. Talking over Buddy interrupts it, and replies run on the first-comma chunking.
+  - **Verified:** a 5-turn typed conversation with memory (it recalled the cat's name and favourite colour). Three recorded questions answered out loud, with the face window open. The Right Ctrl key opens and closes the microphone.
+  - **Measured:** first sound about 5 s after letting go of the key. Stutter averaged 0.26 s per reply now that replies are 1–2 sentences, down from 2.5 s with 3-sentence replies. Kokoro speed 1.15 showed no clear gain, so it stays at 1.0.
+  - **Found:** Qwen3.5 only reuses its earlier work when the prompt carries straight on. So Buddy says hello at start-up, which makes the first question take about 2 s to the first word instead of about 7. Memory is also trimmed in one big step rather than one message at a time.
+  - **Fixed:** in Kaylum's own terminal, the VPN's system proxy caught calls to the local Ollama server and they failed with error 502. All Ollama connections now ignore proxy settings.
+  - **Done:** Kaylum talked to Buddy live and it works, so Phase 2 is complete.
+- **5 Dec 2026: Phase 3 built: lookups.** The tools are web search, news from the past week, reading a page and weather (Open-Meteo), in [buddy/tools.py](../buddy/tools.py). They are the only actions the model can take. Buddy says "Let me check." while a tool runs, and `--debug` shows what each lookup returned.
+  - **Verified (by typing and by recorded voice):**
+    - London weather for tomorrow: correct, matching Open-Meteo.
+    - This week's Premier League news: the answer matched the search results (Chelsea v Liverpool on 5 Dec).
+    - Octopus hearts: right after a search. The same question was wrong from memory.
+    - Tallest building: the Burj Khalifa, 828 m, and a follow-up answered from the result, crediting Wikipedia.
+    - No city given: Buddy asks which city.
+    - Chit-chat and jokes: no lookup.
+  - **Measured:** "Let me check." about 7 s after a lookup question, and the answer at about 12 s (weather) to 17–19 s (web search). Questions without a lookup: first word at about 2.5 s. Start-up is now 20–35 s, because the tool descriptions add about 640 tokens to the first read.
+  - **Found:**
+    - DuckDuckGo itself refuses this connection. The `ddgs` library falls back to Google, Bing or Yahoo, and the code tries them in turn, because single sources sometimes return nothing.
+    - Search results were trimmed to 3 short results with page numbers instead of web addresses, which halves the model's reading time.
+    - The 4B model only looked facts up once told firmly that its memory is often wrong.
+  - **Not yet done:**
+    - Kaylum's live test.
+    - Setting `home_city` in `buddy/config.local.yaml`.
+    - Buddy doesn't always name its source, even though it's told to.
+- **5 Dec 2026: fixes after Kaylum's live test of Phase 3.**
+  - **Pauses mid-reply:** about halved. Speech now comes in growing pieces (about 8, 16, 32 words), so the next piece is usually ready in time; Buddy starts about 1.2 s later. Long replies can still pause. Details in benchmarks.md.
+  - **Self-description:** Buddy said its memory was fuzzy so it double-checks facts, which sounded unreliable. Its instructions now present lookups as giving fresh, accurate answers, forbid talking about a fuzzy memory, and say it remembers everything since it was switched on. Tested: it now describes itself as able to chat, search the web and check the weather.
+  - **Searches:** faster, at 1–6 s instead of 6–10 s and sometimes 30 s. Google is tried first for web search and Yahoo for news, with a 12-second limit.
+  - **Still seen:** Buddy sometimes answers a fact from memory without looking it up (a fun fact about octopuses, once). It is told to always look facts up, but the 4B model doesn't follow this every time.
+- **5 Dec 2026: fixes from Kaylum's second live test.**
+  - **Expressions:**
+    - *Problem:* asked to show its angry face, Buddy said it didn't have one, then promised and failed.
+    - *Fix:* its instructions now list the 7 expressions and say to always act one out when asked, with two example answers. Buddy also spots requests like "show your angry face" itself (`requested_mood` in llm.py) and sets the face directly. The terminal shows the face used for each reply.
+    - *Tested:* angry, angry, sad and surprised requests all showed the right face, with matching words.
+  - **Made-up prices:** Buddy had said the Nasdaq-100 was "around 18,450" when no result contained a number. The real figure was about 26,988.
+    - Buddy is now told to only state figures that appear in its tool results.
+    - A new `get_price` tool uses Yahoo Finance (stocks, indexes, gold, crypto, currencies). Tested: the Nasdaq and gold prices were correct.
+    - Yahoo only answers some of the time through the VPN and is blocked without it, so when it doesn't answer, Buddy says it couldn't get the price.
+  - **Stage directions:** text like *eyes droop* in asterisks is no longer read aloud.
+  - **Noticed, not fixed:** asked to repeat an answer in Chinese for a friend, Buddy answered in English. The voice is English-only, and Parakeet heard a Chinese question as garbled Polish-looking words. Chinese would need a Chinese speech-to-text model and Kokoro's Chinese voices.
+- **5 Dec 2026: Chinese added** (details in buddy/README.md, "Chinese").
+  - **Hearing:** SenseVoice (sherpa-onnx, int8) runs alongside Parakeet; if it hears Chinese characters, its text is used. SenseVoice's own language detection was useless here: it called every clip Cantonese, English ones included.
+  - **Voice:** Kokoro v1.1-zh (fp16) with Misaki for Chinese pronunciation, and English words inside Chinese text pronounced the English way. The int8 Chinese model is about 10× slower on this CPU, so it isn't used.
+  - **Chunking:** now counts Chinese characters (2 ≈ 1 word) and cuts at Chinese punctuation.
+  - **Prompt:** reply in the user's language, or the one asked for. A note is added to lookup results for Chinese questions, because English results had pulled the answer into English.
+  - **Weather:** Chinese place names work (searched in Chinese), the most-populated match is chosen, the region is named, and day words such as 明天, "Sunday 06 December" and "6th December" are understood.
+  - **Tested:**
+    - SenseVoice understood Kokoro's Chinese speech almost word for word (4 sentences).
+    - A spoken Chinese weather question was answered in Chinese with the Chinese voice.
+    - "Say it in Chinese for my friend" gave a Chinese reply.
+    - English questions still go through Parakeet.
+    - The start-up greeting stays in English.
+  - **Not tested:** Kaylum's own spoken Chinese. Only Kokoro's synthetic Chinese has been tried.
+  - **Mistake:** one test sent Kaylum's home city (guessed from an order screenshot) to the weather service. Tests now use other cities.
+- **5 Dec 2026: Phase 4 built: hands-free** ([buddy/wake.py](../buddy/wake.py), [buddy/listen.py](../buddy/listen.py)).
+  - **Wake word:** sherpa-onnx keyword spotting with its bilingual English + Chinese model, using the phrases "Hey Buddy" and "你好巴迪". No training was needed: phrases are turned into sound units from the model's dictionary or pinyin, plus 4 alternative pronunciations of "Hey Buddy".
+  - **End of question:** the Silero voice detector, via sherpa-onnx. After a reply there is a 4-second follow-up window, and push-to-talk still works.
+  - **Tested** (`bench/bench_wake.py`, `bench/test_listener.py`):
+    - 38 of 40 synthetic "Hey Buddy" clips and 4 of 4 Chinese clips were heard.
+    - No false wake-ups from sound-alikes.
+    - 0 false wake-ups in a 64-minute real presentation recording, against a goal of fewer than 1 an hour.
+    - The listener passed its timeline test: wake word, question, follow-up without the wake word, then timing out back to waiting.
+  - **Not tested:** live speech through the microphone. In the attempt, the laptop microphone recorded exact silence (rms 0.000) with Windows permissions allowed, probably because the mic was muted. Playing the phrase through the speakers produced only steady noise on the mic. Kaylum's live test is the "done" check for this phase. The `speech-to-speech` shortcut was not tried: our own pipeline already works with the chosen parts, and that project doesn't support Windows. Still to do from Phase 1: try the `speech-to-speech` shortcut.
+- **5 Dec 2026: Kaylum's live hands-free test worked.** One problem found: asked to introduce itself to Kaylum's friend, Buddy said "your friendly desk robot", as if it belonged to the friend. Fixed in [buddy/llm.py](../buddy/llm.py) with a "Who you belong to" section in the personality and an example introduction to a friend. With the real model, all 7 test introductions (to friends, a sister, in Chinese, and as the first question) said "Kaylum's desk robot". The 4B model tends to repeat the example introduction nearly word for word.
+- **5 Dec 2026: More personality, less repetition** ([buddy/llm.py](../buddy/llm.py), test: `bench/bench_personality.py`).
+  - **Research:**
+    - Qwen recommends presence_penalty 1.5 for this model, and Ollama's model file already sets it. A test with a fixed seed showed Ollama honours the penalties, but values above 2 garble the words. So sampling settings weren't the fix.
+    - Character-card practice (SillyTavern, Open-LLM-VTuber, GLaDOS) and Anki's Vector design guided the rewrite: define the character first, then who it's a companion to, then small moods and habits. Small models copy example dialogue; the advice is to say the examples are for tone only.
+  - **Changes:**
+    - Buddy is now a companion with a character. It is cheeky, curious and has favourites; it remembers the day; it plays games when you're bored.
+    - The examples are rewritten to be unlike everyday questions, and are marked as practice.
+    - Questions resembling an earlier one get a reminder to use new words.
+    - Chinese questions get a reply-in-Chinese note.
+    - The timestamp says the part of the day.
+    - A `user_pronouns` setting was added; Kaylum's is he/him, and `home_city` is your city, both in `config.local.yaml`.
+  - **Results, 24-question conversation:**
+
+    | Measure | Old prompt | New prompt (last 2 runs) |
+    |---|---|---|
+    | Answers copying an example | 1 | 0, then 1 (5 words: "I've never tasted anything") |
+    | Pairs of answers sharing 6+ words in a row | 2 | 0, then 1 (8 words of "rest your eyes" advice) |
+    | Wrong pronouns | 2 ("her") | 0 and 0 |
+    | Invented likes | 1 ("Kaylum loves pizza") | 0 and 0 |
+    | Introductions saying "Kaylum's" | 3 of 3 | 3 of 3 both times |
+
+    - The biggest repeat ("What can you do?" and then "Tell my friend what you can do" sharing 18–27 words) is gone.
+    - Chinese questions answered in Chinese went from 4 of 8 to 8 of 8 after the note was added.
+    - First word after about 5 s, the same as before.
+  - **Still imperfect:**
+    - Replies are often two full sentences, sometimes three, so they take longer to say.
+    - Buddy sometimes assumes things ("How was your trip?").
+    - In games it can make up "facts". A polar-bear riddle claimed polar bears leave no footprints, because the lookup rule doesn't cover games.
+    - The fresh-words reminder only covers similar questions. Advice can still repeat across different ones: "rest your eyes" came up after both "I'm tired" and "Thanks". Repeated tests while Kaylum ran Buddy live made both slow (70–90 s per reply): only one program can use the model at a time.
+  - **Found, not fixed:** saying "Hey Buddy" during the follow-up window got transcribed as mixed nonsense ("嘿EY BY") and answered as a question.
+- **5 Dec 2026: Wake word in the follow-up window, and lost first words: fixed** ([buddy/listen.py](../buddy/listen.py), [buddy/wake.py](../buddy/wake.py), [buddy/stt.py](../buddy/stt.py)).
+  - **Follow-up window:** the wake word is now listened for while recording, so "Hey Buddy" inside the follow-up window restarts the recording instead of becoming part of the question.
+  - **Transcript routing:** SenseVoice's transcript is used only when it is mostly Chinese, so "嘿EY BY" now goes to Parakeet, which hears "Hey buddy".
+  - **Trimming:** a leftover "Hey Buddy" or "Buddy," at the start of a transcript is removed. A recording of only the wake word means "keep listening".
+  - **Bigger bug found while testing:** the wake word is spotted 0.26–0.48 s after it ends, and that audio was thrown away. So "Hey Buddy, what's the weather…" lost "what's", and a short "Hey Buddy, what time is it?" was lost entirely. Buddy now keeps the last 0.6 s and starts the recording with it. Audio during the chime is kept too.
+  - **Tests:** `bench/test_listener.py` (now with real transcription) passes. All four questions arrive complete and all three time-outs happen. Kaylum's own run-on recording comes through complete. The garbled phrases didn't crash Buddy; the sudden exits in the live session were most likely the window being closed during the 70–90 s waits.
+  - **Not tested:** live through the microphone with the chime playing out loud. The test mutes the chime, and the chime's echo now goes into the recording.
+- **5 Dec 2026: Pausing mid-sentence no longer ends the question** ([buddy/turn.py](../buddy/turn.py), [buddy/listen.py](../buddy/listen.py), test: `bench/bench_pauses.py`).
+  - **The problem:** Kaylum's live test showed "Uh, my friend Sam over here." cut off at a breath, because about 0.75 s of silence always ended the question.
+  - **The fix:** at each pause the words so far are transcribed (Parakeet/SenseVoice, about 0.3 s, reused for the answer) and judged:
+    - a question ends after 0.5 s;
+    - anything else after 1.0 s;
+    - a sentence left hanging (on "to", "and", "um", 的, 因为…) after up to 2.0 s.
+  - **Result** (7 questions × 4 pause lengths): whole sentences went from 13 of 28 to 23 of 28. The typical silence after the last word went from 0.88 s to 1.10 s.
+  - **Smart Turn v3.2** (Pipecat, BSD licence, 8.7 MB, downloaded with Kaylum's OK):
+    - **Input checked:** the numpy feature code matches faster-whisper's implementation exactly, and a check takes 73 ms on this CPU.
+    - **Accuracy:** on Kaylum's laptop-mic recordings it was unreliable. It scored "...how long it takes to" 0.97 finished, and two of his complete questions 0.07 and 0.12.
+    - **Decision:** using it to confirm questions kept no extra sentences and raised the typical wait to 1.46 s. It's off in config.yaml; the file and code are kept for trying with the XIAO's microphone.
+  - **Not tested:** live with Kaylum's real mid-sentence breaths.
+- **5 Dec 2026: The follow-up window is now visible and longer.**
+  - **The problem:** Kaylum reported having to say "Hey Buddy" after every reply. The log showed follow-ups worked twice, then one was missed.
+  - **The cause:** the 4 s window was invisible. The face went idle with the caption "Say hey buddy" while Buddy was still listening, and anything said after 4 s was silently lost. No code fault was found: speech output finishes before the microphone reopens.
+  - **The fix:**
+    - The window is 8 s.
+    - The face shows "listening" with the caption "no need to say Hey Buddy".
+    - The terminal says when the window opens and when it closes.
+  - **Tests:** `bench/test_listener.py` passes, including a follow-up started 6 s after the reply.
+- **5 Dec 2026: Pauses now also judged by punctuation.**
+  - **The problem:** Kaylum was cut off live at "All right, so what we're gonna do is". "is" wasn't a hanging word, so a 1.25 s wait applied.
+  - **The new signal:** Parakeet leaves off the final punctuation when a sentence sounds unfinished. In the live log, every punctuated transcript was complete; 1 of 4 unpunctuated ones was cut off.
+  - **The fix:** a new "unsure" tier. With no full stop, Buddy waits 1.6 s. With no full stop and ending on words like is/so/gonna/with/that, it waits 2.5 s.
+  - **Result:** the pause test (now 8 questions, pauses up to 1.5 s) keeps 30 of 40 sentences whole, against 15 of 40 before. Kaylum's case is kept at every pause length, and the typical wait is unchanged at 1.10 s.
+- **5 Dec 2026: A few seconds of silence before every answer (Kaylum's choice).**
+  - **The change:** Kaylum wants room to start a new sentence even after finishing one. Buddy now answers after about 2 s of silence (config 1.75 + ~0.25 s detector lag), or about 3 s when the words are clearly unfinished. One turn can last up to 30 s.
+  - **Result:** the pause test keeps 40 of 40 sentences whole. The typical wait after the last word is 2.18 s.
+  - **Bug found along the way:** closing the follow-up window wiped the wake-word spotter, losing a "Hey Buddy" said just then. Without the wipe, 30 of 30 such cases were heard (28 of 30 with it).
+  - **Tests:** `bench/test_listener.py` passes.
+
+## The short version
+
+- **The laptop is the brain. The ESP32 is the body.** An ESP32 cannot run Whisper, a language model or a voice model. It can show a face, take photos, and later carry a microphone and speaker. Everything else runs on the laptop, which talks to the ESP32 over Wi-Fi.
+- **The buddy works on the laptop before it gets a body.** Phases 1 to 4 use the laptop's own microphone and speakers and need no hardware. Phase 5 puts the face, camera and microphone on your XIAO ESP32-S3 Sense. Phase 6 adds a speaker and the battery. The only purchases are a small amplifier board and a speaker.
+- **The software is all free and open source.** Whisper (through faster-whisper) turns speech into text. Ollama runs the language model (Qwen3.5 4B) on your laptop. DuckDuckGo search lets it look things up on the web with no API key. Kokoro speaks the reply.
+- **Build on existing projects instead of starting from scratch.** [RESEARCH.md](RESEARCH.md) has the details. Hugging Face's `speech-to-speech` may give us a working voice loop in one command. If it does not run on Windows, the RealtimeSTT and RealtimeTTS libraries handle most of the audio code. The XiaoZhi firmware can run the body's microphone and speaker, and the RoboEyes library can draw the eyes.
+- **On this laptop it will be slow.** Your laptop has no NVIDIA graphics card, so everything runs on the processor. Expect roughly 3 to 8 seconds between the end of your question and the start of the reply. Phase 1 measures the real number. The design does not depend on the machine, so moving the "brain" to a PC with an NVIDIA card later cuts the wait to around 1 second without changing any code.
+
+## What I found on your machine
+
+| Item | Finding | What it means |
+|---|---|---|
+| CPU | Intel Core i5-1035G1 (4 cores) | Everything AI-related runs here |
+| RAM | 11.8 GB | Enough for a 2B to 4B model plus Whisper and the voice. Not enough for 7B+ alongside Windows and a browser |
+| GPU | Intel UHD (built-in), no NVIDIA | No GPU speed-up for Whisper or the language model |
+| Free disk | about 32 GB | Fine. The models need about 5 GB in total |
+| Python | 3.14 (system) and 3.11 (via uv) | Use **3.11** for this project. Some AI packages do not ship builds for 3.14 yet |
+| Whisper | The `faster-whisper-large-v3` model (2.9 GB) is downloaded in your Hugging Face cache, but I found **no Whisper Python package** in your main Python or conda environments | You will need to install `faster-whisper`. The large-v3 model is probably too slow on this CPU for conversation. Phase 1 checks this |
+| Ollama | Not installed | Install it in Phase 0 |
+| ffmpeg | Installed | Useful for audio tests |
+| Arduino IDE | Installed | Use it for the ESP32 firmware |
+| ESP32 | Seeed XIAO ESP32S3 (Sense kit), confirmed from photos | See "Hardware" |
+
+## How it fits together
+
+```
+                         LAPTOP (the brain, Python)
+ ┌──────────────────────────────────────────────────────────────────────┐
+ │                                                                      │
+ │  Microphone ──► Wake word ──► Voice detector ──► Whisper (speech→text)│
+ │  (laptop mic,   "hey ..."     (knows when you    faster-whisper       │
+ │   later ESP32)  openWakeWord   stop talking)                          │
+ │                               Silero VAD               │              │
+ │                                                        ▼              │
+ │                                              Language model (Ollama)  │
+ │                                              Qwen3.5 4B               │
+ │                                                  │        ▲           │
+ │                                     asks for a   ▼        │ results   │
+ │                                     tool      Tools: web search,      │
+ │                                               read web page, weather, │
+ │                                               time, memory            │
+ │                                                        │              │
+ │                                       reply, sentence by sentence     │
+ │                                                        ▼              │
+ │  Speakers ◄─────────────────────────────── Kokoro (text→speech)       │
+ │  (laptop,                                                             │
+ │   later ESP32)        Bridge (WebSocket server) ◄──── state: idle /   │
+ │                              │  ▲                listening / thinking │
+ └──────────────────────────────┼──┼─────────────────── / speaking ──────┘
+                        Wi-Fi   │  │  photo on request
+                                ▼  │
+                ┌───────────────────────────────┐
+                │ XIAO ESP32-S3 Sense (the body)│
+                │ round display: animated eyes  │
+                │ camera: photo on request      │
+                │ mic; later speaker + battery  │
+                └───────────────────────────────┘
+```
+
+**One conversation turn:**
+
+1. The wake word detector listens continuously, using very little CPU. When it hears the wake word, the buddy's eyes switch to "listening".
+2. Audio is recorded until the voice detector hears about 0.7 seconds of silence.
+3. Whisper turns the recording into text.
+4. The text, the recent conversation and a short personality prompt go to the language model. If the question needs current information, the model asks for a tool (for example `web_search("Proteas score today")`). The Python code runs the tool and gives the results back to the model.
+5. The model's reply streams out word by word. As soon as one sentence is complete, Kokoro turns it into audio and it starts playing while the next sentence is still being written. This trick is the main thing that makes a slow laptop feel responsive.
+6. The eyes show "thinking" during step 4 and "speaking" during step 5, then return to idle.
+
+## Software components
+
+| Job | Pick | Why this one | Fallback |
+|---|---|---|---|
+| Voice loop (glue) | **speech-to-speech** ([huggingface/speech-to-speech](https://github.com/huggingface/speech-to-speech)) if it runs on Windows; otherwise **RealtimeSTT** + **RealtimeTTS** ([KoljaB](https://github.com/KoljaB/RealtimeSTT)) | Already handles voice detection, streaming, interrupting and echo, which is the hardest code to get right | Our own code, as originally planned |
+| Speech to text | **faster-whisper** ([SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper)), model `small.en` or `base.en`, int8, **tested against Parakeet TDT 0.6B and Moonshine** | Whisper is what you asked for. Three projects found Parakeet faster on a CPU, so Phase 1 races all three and we keep the winner | `large-v3-turbo` if you later have a GPU |
+| Language model | **Qwen3.5 4B** through **Ollama** (`ollama pull qwen3.5:4b`, about 3.4 GB) | Supports tool calling (needed for web lookups) and images (for the camera later). A good size for 12 GB RAM. Turn its "thinking" mode off for speed | `qwen3.5:2b` if 4B is too slow; `gemma4:e4b` as a second opinion |
+| Model runner | **Ollama** ([ollama.com](https://ollama.com)) | One-click Windows install, runs models on the CPU, has a Python library with tool calling | llama.cpp directly |
+| Web access | **ddgs** (DuckDuckGo search, no key), **httpx** + **trafilatura** to read pages, **Open-Meteo** for weather (no key) | Free, no sign-ups or keys | SearXNG if DuckDuckGo starts rate-limiting |
+| Text to speech | **Kokoro** through **kokoro-onnx** ([thewh1teagle/kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) | Natural-sounding voices, small (82M parameters), Apache-2.0 licence, faster than real time on a CPU | **Piper** ([OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl)): lighter and more robotic. GPL-3.0 licence |
+| Wake word | **openWakeWord** ([dscripka/openWakeWord](https://github.com/dscripka/openWakeWord)) | Free, runs on a CPU, ships with ready-made words like "hey jarvis". You can train a custom name later | A push-to-talk key, which is what Phase 2 starts with |
+| End of speech | **Silero VAD** | Small and accurate | webrtcvad |
+| Audio in/out | **sounddevice** + numpy | Simple, works on Windows | PyAudio |
+| Laptop ↔ ESP32 | **websockets** (Python), speaking **XiaoZhi's protocol** (`hello`, `listen`, `abort`, emotion, binary Opus audio) | The XIAO runs XiaoZhi firmware, so the laptop just has to speak its language over one connection | MQTT |
+| Body firmware | **XiaoZhi** ([78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)) on the XIAO ESP32-S3 Sense, with our own board definition (PDM microphone, GC9A01 round display, camera, later the MAX98357A). Pointed at our laptop server | 34k stars. Already does Wi-Fi setup, wake word on the chip, faces, camera and audio streaming. Has a ready-made driver for this microphone + amplifier pairing | Our own Arduino firmware with **RoboEyes** ([FluxGarage/RoboEyes](https://github.com/FluxGarage/RoboEyes)) for the eyes, using [esp32-ollama](https://github.com/Pepperjack-svg/esp32-ollama) as an audio reference |
+
+The other platforms I looked at, and why I set them aside, are in [RESEARCH.md](RESEARCH.md).
+
+## Hardware
+
+### Your board: Seeed XIAO ESP32-S3 Sense
+
+This is a better board for the job than I had assumed. It already has most of what the body needs:
+
+| Built in | What it means for us |
+|---|---|
+| ESP32-S3 with 8 MB PSRAM | Enough memory for audio buffers, the camera and a full-screen face |
+| Camera (OV2640 or OV3660, on the plug-on "Sense" board) | The buddy's eye. The camera uses its own connector, not the header pins |
+| Digital (PDM) microphone on the Sense board (GPIO 41 data, GPIO 42 clock) | The buddy's ears. **No INMP441 needed** |
+| Lithium battery charger (battery pads on the underside) | Charges a single 3.7 V cell directly. **No TP4056 or boost converter needed** |
+| USB-C | Flash it directly. **No programmer board needed** |
+| microSD slot, external antenna, heatsinks (in your order) | Attach the antenna, or Wi-Fi range will be poor. Fit the heatsinks: this board is known to get hot with the camera and Wi-Fi both running |
+
+The only thing missing is a speaker. Body v1 and body v2 now both run on this one board.
+
+### What you have, and where it goes
+
+| Part | Use |
+|---|---|
+| XIAO ESP32-S3 Sense | The whole body: face, camera, microphone, and later the speaker |
+| Round display (1.28", GC9A01, 240×240) | The face |
+| Breadboard and wires | Prototyping |
+| Lithium-ion battery | Soldered to the XIAO's battery pads. It must be a **single cell (3.7 V) with a protection circuit** |
+
+### Shopping list (needed for Phase 6, nothing needed to start)
+
+| Part | Purpose |
+|---|---|
+| MAX98357A I2S amplifier module | Drives the speaker from 3 header pins |
+| Small speaker, 4 Ω or 8 Ω, about 2 to 3 W, 28 to 40 mm | The buddy's mouth |
+| Slide switch, and a JST connector for the battery (optional) | Power on/off. A connector lets you unplug the battery without desoldering |
+
+All three are cheap and common on Taobao. **Optional now:** a USB microphone or headset for Phases 1 to 4. The laptop's built-in microphone picks up fan noise, which hurts accuracy. Try without one first.
+
+### Pin plan (display confirmed: 1.28" GC9A01, 240×240, 7 pins)
+
+The display's pins are VCC, GND, SCL, SDA, DC, CS and RST. It has no backlight pin, so the backlight is always on. The text printed on its back says CS has a pull-down resistor (R8) and that the module can work without CS and RST connected. We connect them anyway, because that is more reliable and we have enough pins.
+
+The XIAO has 11 header pins (D0 to D10). The camera and microphone use internal pins, so all 11 are free.
+
+| Display / amplifier pin | XIAO pin | GPIO | Notes |
+|---|---|---|---|
+| Display VCC | 3V3 | – | |
+| Display GND | GND | – | |
+| Display SCL (clock) | D8 | 7 | The XIAO's hardware SPI clock |
+| Display SDA (data) | D10 | 9 | The XIAO's hardware SPI data out (MOSI) |
+| Display DC | D3 | 4 | |
+| Display CS | D1 | 2 | Optional on this module |
+| Display RST | D0 | 1 | Optional on this module |
+| Amplifier BCLK (Phase 6) | D6 | 43 | |
+| Amplifier LRC (Phase 6) | D7 | 44 | |
+| Amplifier DIN (Phase 6) | D5 | 6 | |
+| Amplifier VIN / GND (Phase 6) | 5V / GND | – | |
+| Spare | D2, D4, D9 | 3, 5, 8 | D9 is shared with the microSD card |
+
+D6 and D7 are normally the serial port, but this board logs over USB-C, so they are free. The [AI Pin project](https://github.com/idevloop/AI_Pin-Wearable_Voice_Assistant_XIAO_ESP32S3_Sense) used a different, working pin set for the same microphone and amplifier on this board (amplifier on GPIO 43, 5 and 7), which is a useful cross-check.
+
+**Wiring notes from the photos:**
+- Some of the wires soldered to the display have loose, frayed strands close to the next pad (around SDA, DC and CS). Stray strands bridging two pads is a common cause of a blank screen. Trim and re-solder them, or better, solder a 7-pin header onto the display so it plugs into the breadboard.
+- The board is a standard **XIAO ESP32S3** (the label does not say "Plus"), with header pins already soldered. The camera, the microphone and the microSD slot are on the separate small **Sense expansion board**, which clips onto the XIAO. Without it there is no microphone.
+
+## Build phases
+
+Each phase has a test that proves it works. A phase is done only when its test passes.
+
+| # | Phase | What gets built | Done when |
+|---|---|---|---|
+| 0 | **Setup** | Python 3.11 virtual environment (with uv), Ollama installed, model pulled, packages installed, project folders created | `ollama run qwen3.5:4b` answers a question, and a script imports faster-whisper, kokoro-onnx and sounddevice without errors |
+| 1 | **Try the shortcut, then benchmark (do this first, it is the biggest risk)** | (a) Install `speech-to-speech` with faster-whisper, Kokoro and Ollama as its backends, and see whether it runs on Windows (allow about 30 minutes). (b) Time each piece on this laptop: Whisper `base.en` / `small.en` / `large-v3` vs Parakeet TDT 0.6B vs Moonshine on the same recorded clips; Qwen3.5 2B and 4B words per second with thinking off; Kokoro speed | We know whether speech-to-speech is our base or we use RealtimeSTT/RealtimeTTS. Speed numbers and word accuracy are recorded in `docs/benchmarks.md`, and the models are chosen. **Goal: under 4 seconds from the end of speech to the first spoken word.** If it cannot be reached, we decide then between smaller models or different hardware |
+| 2 | **Voice loop** | Hold a key, speak, release → speech-to-text → model → Kokoro → speakers, with sentence-by-sentence streaming. A typing mode and a "just say this" command for testing. A personality prompt with example replies and the live date and time. `[emotion:…]` tags in replies, shown on a simple face window on the laptop. The microphone is off while the buddy speaks | A 5-turn spoken conversation in which the buddy remembers what was said earlier, and the face window changes expression to match |
+| 3 | **Tools and web** | `web_search`, `read_page`, `get_weather`, `get_time`. Only these allowed tools, never a command line | It correctly answers "What's the weather in [your city] tomorrow?" and a question about something from this week's news, citing what it found |
+| 4 | **Hands-free** | Wake word + voice detector replace the key, using the turn-taking timings in RESEARCH.md. A filter for Whisper's made-up phrases on silence | Wake word → question → answer with no keyboard. Fewer than 1 false wake-up per hour with normal room noise |
+| 5 | **Body v1: face, eye and ears** (parts you have) | XiaoZhi firmware on the XIAO with a custom board definition: the PDM microphone, the round display and the camera. Our laptop server speaks XiaoZhi's protocol. The firmware handles Wi-Fi setup from your phone, wake word and faces. Laptop speakers still do the talking | Say the wake word to the XIAO and the laptop answers. The face changes state and mood within about 0.2 seconds. "What am I holding?" takes a photo and the model describes it (slow on this CPU, but it works) |
+| 6 | **Body v2: mouth and battery** (needs the amplifier and speaker) | Add the MAX98357A and speaker to the board definition. Battery on the XIAO's pads | A full conversation with the laptop's microphone and speakers off, running on battery | A full conversation with the laptop's microphone muted, running on battery |
+| 7 | **Polish** | Long-term memory (a small local file of facts about you), interrupting it by voice (needs echo cancellation), choice of voice, over-the-air firmware updates, a 3D-printed case (Jarvis and Stack-chan publish cases to start from). Optional: show Claude Code permission prompts through Claude Desktop's Hardware Buddy API | Up to you |
+
+## Planned project layout
+
+```
+Desktop Bot/
+├── buddy/                  Python app (runs on the laptop); how to run it: buddy/README.md
+│   ├── __main__.py         Talk / text / say / recording modes, and the conversation loop
+│   ├── config.yaml         Model, voice, talk key, memory length, etc. (config.local.yaml overrides)
+│   ├── audio_in.py         Push-to-talk recording (wake word comes in Phase 4)
+│   ├── stt.py              Parakeet speech-to-text
+│   ├── llm.py              Ollama chat, personality, memory and emotion tags
+│   ├── tts.py              Kokoro (or Piper), chunking and playback
+│   ├── face_sim.py         Face window on the laptop, for testing before the hardware
+│   ├── bridge.py           (Phase 5) WebSocket server for the ESP32, XiaoZhi message format
+│   └── tools/              (Phase 3) web_search, read_page, weather, time, memory
+├── firmware/
+│   ├── display_test/       Round display test sketch (passed 4 Dec 2026)
+│   └── xiao_sense_board/   (Phase 5) XiaoZhi custom board definition for the XIAO ESP32-S3 Sense
+├── bench/                  Phase 1 benchmark scripts
+├── models/                 Downloaded voice/wake-word models (not committed)
+└── docs/
+    ├── PLAN.md             This file
+    └── benchmarks.md       Phase 1 results
+```
+
+## Risks and how we handle them
+
+| Risk | How we handle it |
+|---|---|
+| Too slow on this laptop | Measured first (Phase 1). Options: the 2B model, a smaller Whisper, shorter replies, or moving the brain to a stronger PC later |
+| 12 GB RAM gets tight with a browser open | Load each model once and keep it loaded. Use 4-bit models. Close heavy apps while testing |
+| Small models sometimes make up facts or call the wrong tool | Keep the tool list short and clearly described. Tell it in the prompt to search when unsure |
+| DuckDuckGo rate-limits automated searches | Cache results. Switch to a self-hosted SearXNG if it becomes a problem |
+| XiaoZhi has no ready-made definition for the XIAO Sense | We write one. XiaoZhi has a guide for custom boards and a ready-made microphone + amplifier driver (`NoAudioCodecSimplexPdm`) for exactly this pairing, and the AI Pin project has already done it for an OLED version. The fallback is our own Arduino firmware using RoboEyes |
+| XiaoZhi needs the ESP-IDF 6 toolchain, which is slower to set up on Windows | Install it once at the start of Phase 5 |
+| The XIAO overheats with the camera and Wi-Fi running | Heatsinks fitted. Only switch the camera on when a photo is asked for |
+| Web search may not work from your network without a VPN | DuckDuckGo and Hugging Face are not reliably reachable everywhere. Phase 3 tests the search tool on your connection. SearXNG with Bing as its source is the fallback |
+| Lithium-ion safety | Use a protected single cell. Never charge it unattended on the breadboard |
+
+## Open questions
+
+1. ~~Which ESP32 board?~~ Answered: a standard Seeed XIAO ESP32S3 (not the "Plus"), bought as the Sense kit.
+2. ~~Which round display?~~ Answered: a generic 1.28" GC9A01 240×240 module with 7 pins (not Seeed's plug-on one).
+3. **Did the Sense expansion board come in the box?** It is a small board, about the size of the XIAO, with the camera attached. It also carries the microphone and microSD slot.
+4. **What should the buddy be called?** That becomes the wake word. The free ready-made words are things like "hey jarvis" and "alexa". A custom name needs a training run (about an hour on free Google Colab).

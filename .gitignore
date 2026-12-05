@@ -1,0 +1,17 @@
+# Installed packages and downloaded models: large, and can be fetched again.
+.venv/
+models/
+
+# Python's cache files.
+__pycache__/
+*.pyc
+
+# Personal settings (pronouns, home city). Copy the keys you need from buddy/config.yaml.
+buddy/config.local.yaml
+
+# Kaylum's own voice recordings: kept on disk for the tests, but out of the history so they
+# can't end up online if the project is ever uploaded.
+bench/clips/voice_*.wav
+
+# Generated audio from the benchmarks.
+bench/samples/
