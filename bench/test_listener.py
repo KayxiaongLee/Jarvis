@@ -78,11 +78,13 @@ def main():
 
     listener = Listener(cfg, WakeWord(cfg), lambda: log("listening"), on_audio, on_cancel,
                         transcribe=ears.transcribe)
-    timeline = [quiet(1), say(k, "Hey Buddy, what's the weather in London tomorrow?"), quiet(4),
-                say(k, "And what about Paris?"), quiet(7),
-                say(k, "And what about Rome?"), quiet(3),
-                say(k, "Hey Buddy, what time is it?"), quiet(12),
-                say(k, "Hey Buddy."), quiet(1.2), say(k, "Tell me a joke."), quiet(11),
+    # Gaps allow for Buddy's ~2 s wait after each question plus transcription, then the
+    # 8 s follow-up window (a real person waits for Buddy's spoken reply first anyway).
+    timeline = [quiet(1), say(k, "Hey Buddy, what's the weather in London tomorrow?"), quiet(6),
+                say(k, "And what about Paris?"), quiet(8),
+                say(k, "And what about Rome?"), quiet(5),
+                say(k, "Hey Buddy, what time is it?"), quiet(14),
+                say(k, "Hey Buddy."), quiet(1.2), say(k, "Tell me a joke."), quiet(14),
                 say(k, "Hey Buddy."), quiet(12)]
     spoken = iter(["Hey Buddy, what's the weather in London tomorrow?", "And what about Paris?",
                    "And what about Rome?", "Hey Buddy, what time is it?", "Hey Buddy.", "Tell me a joke.",

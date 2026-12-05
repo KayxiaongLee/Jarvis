@@ -137,6 +137,35 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - **Result:** the pause test keeps 40 of 40 sentences whole. The typical wait after the last word is 2.18 s.
   - **Bug found along the way:** closing the follow-up window wiped the wake-word spotter, losing a "Hey Buddy" said just then. Without the wipe, 30 of 30 such cases were heard (28 of 30 with it).
   - **Tests:** `bench/test_listener.py` passes.
+- **5 Dec 2026: Project saved in git; Chinese switched off.**
+  - **Git:** a local repository with no upload. Models, `.venv`, personal settings and Kaylum's voice recordings are left out.
+  - **Chinese:** switched off until a Chinese speaker can review it. Settings only; everything is kept.
+- **5 Dec 2026: Phase 5 started: Buddy's body on the XIAO** ([firmware/README.md](../firmware/README.md)).
+  - **Hardware:** Kaylum has the Sense expansion board (microphone and camera).
+  - **Firmware:**
+    - XiaoZhi 2.6.0, built with ESP-IDF 6.1 (installed in `~\esp`, about 3 GB, using Espressif's China mirror).
+    - Our own board, `firmware/buddy-xiao-s3-sense`: round GC9A01 display, PDM microphone, camera, BOOT button, LED, and the speaker pins planned for Phase 6.
+    - XiaoZhi's build script only offers ESP's built-in wake words, so we build with `idf.py` and `firmware/buddy.sdkconfig`. The first build has no wake word: press BOOT to talk.
+  - **Laptop:** `buddy/bridge.py` (`python -m buddy --xiao`) is Buddy's own server in XiaoZhi's protocol, with no XiaoZhi cloud account.
+    - It decodes the XIAO's Opus audio into the same listener, pause handling and speech-to-text.
+    - It sends the XIAO what was heard, Buddy's mood and its words.
+    - Until Phase 6, Buddy's voice plays from the laptop speakers.
+  - **Tests:** `bench/fake_xiao.py` (a pretend XIAO) passes end to end. `bench/test_listener.py`'s timings were widened for the 2 s pause; it passes.
+  - **To do:** flash the real XIAO, then set up Wi-Fi, then a live conversation, then the "Hey Buddy" wake word on the XIAO (planned: XiaoZhi's custom wake word "hei ba di").
+  - **Known risk:** the laptop is on a private network. If that network keeps devices apart (common on campus or office Wi-Fi), the XIAO can't reach the laptop.
+- **5 Dec 2026: First conversation through the XIAO.**
+  - **Build problems solved:**
+    - Windows Defender scanning slowed the build to a crawl. Kaylum added folder exclusions.
+    - The space in "Desktop Bot" broke the link step, so XiaoZhi now lives in `~\esp\xiaozhi-esp32`.
+  - **Network:** campus Wi-Fi blocks device-to-device traffic, as feared. Kaylum's phone hotspot (2.4 GHz) works for both the laptop and the XIAO. The bridge now hands the XIAO the address it was reached on, so a changing laptop address doesn't break the connection.
+  - **Live test:**
+    - The round display, the Sense microphone, Wi-Fi setup, BOOT-to-talk and follow-ups all work.
+    - Transcription was accurate, and the first sound came 5.4–6.5 s after Kaylum stopped speaking.
+    - The XIAO shows XiaoZhi's emoji faces for now.
+  - **Still to do in Phase 5:**
+    - The "Hey Buddy" wake word on the XIAO.
+    - The camera ("what am I holding?").
+    - Buddy's own eyes instead of the emoji faces (possibly Phase 7).
 
 ## The short version
 

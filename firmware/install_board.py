@@ -3,15 +3,19 @@
     uv run python firmware/install_board.py
 
 Our board files live in firmware/buddy-xiao-s3-sense/ (kept in git). XiaoZhi expects them in
-firmware/xiaozhi-esp32/main/boards/, plus an entry in its board menu (main/Kconfig.projbuild)
-and its build list (main/CMakeLists.txt). Safe to run again: it only adds what is missing.
+<XiaoZhi>/main/boards/, plus an entry in its board menu (main/Kconfig.projbuild) and its build
+list (main/CMakeLists.txt). Our settings (buddy.sdkconfig) are copied in as sdkconfig.buddy.
+Safe to run again: it only adds what is missing.
 """
 
+import os
 import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-XIAOZHI = HERE / "xiaozhi-esp32"
+# XiaoZhi is built outside the project: the space in "Desktop Bot" breaks one of its audio
+# libraries' link paths ("cannot find Bot/firmware/..."). Override with XIAOZHI_DIR.
+XIAOZHI = Path(os.environ.get("XIAOZHI_DIR", Path.home() / "esp" / "xiaozhi-esp32"))
 BOARD = "buddy-xiao-s3-sense"
 SYMBOL = "BOARD_TYPE_BUDDY_XIAO_S3_SENSE"
 
@@ -36,7 +40,8 @@ def main() -> None:
     for f in (HERE / BOARD).iterdir():
         if f.is_file():
             shutil.copy2(f, target / f.name)
-    print(f"Copied board files to {target.relative_to(HERE)}")
+    shutil.copy2(HERE / "buddy.sdkconfig", XIAOZHI / "sdkconfig.buddy")
+    print(f"Copied board files and settings to {target}")
 
     kconfig = XIAOZHI / "main" / "Kconfig.projbuild"
     text = kconfig.read_text(encoding="utf-8")

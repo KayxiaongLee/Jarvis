@@ -188,8 +188,12 @@ class Bridge:
         print(f"   [XIAO checked in: {request.headers.get('User-Agent', '?')}, "
               f"IP {(info.get('board') or {}).get('ip', request.remote)}]", flush=True)
         offset = int(-time.timezone / 60 if not time.localtime().tm_isdst else -time.altzone / 60)
+        # Tell the XIAO to connect back to the address it just reached us on: the laptop's
+        # address changes between networks (campus Wi-Fi, phone hotspot), this never goes stale.
+        sock = request.transport.get_extra_info("sockname") if request.transport else None
+        host = self.cfg.get("bridge", {}).get("host") or (sock[0] if sock else self.host)
         return web.json_response({
-            "websocket": {"url": f"ws://{self.host}:{self.port}/xiaozhi/v1/", "token": "buddy"},
+            "websocket": {"url": f"ws://{host}:{self.port}/xiaozhi/v1/", "token": "buddy"},
             "server_time": {"timestamp": int(time.time() * 1000), "timezone_offset": offset},
             "firmware": {"version": version, "url": ""},  # No firmware updates from here.
         })
