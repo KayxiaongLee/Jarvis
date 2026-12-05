@@ -86,3 +86,7 @@ tools:
   home_city: ""            # Used for weather when you don't name a place, e.g. "London".
   search_results: 3        # Fewer, shorter results = Buddy answers sooner.
   page_chars: 1500         # How much of a web page Buddy reads.
+
+bridge:                    # Talking through the XIAO: uv run python -m buddy --xiao
+  port: 8765               # The XIAO connects to this laptop on this port.
+  host: ""                 # This laptop's home-network address; empty = find it automatically.

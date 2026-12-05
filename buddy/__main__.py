@@ -5,6 +5,7 @@
     uv run python -m buddy --text --mute    # type, and read the replies instead of hearing them
     uv run python -m buddy say "Hello!"     # just say a sentence in Buddy's voice
     uv run python -m buddy --wav a.wav b.wav   # feed in recordings as if you'd said them (testing)
+    uv run python -m buddy --xiao           # talk through the XIAO, Buddy's body (see bridge.py)
 
 Add --no-face to run without the face window.
 In text mode, type /reset to wipe Buddy's memory of the conversation, or quit to stop.
@@ -76,7 +77,10 @@ class Buddy:
                     print(p, end="", flush=True)
                     yield p
                 print(flush=True)
-                self.face.set_caption(f"Buddy: {reply.strip()[:60]}")
+                if hasattr(self.face, "show_reply"):  # The XIAO shows the whole reply.
+                    self.face.show_reply(reply.strip())
+                else:
+                    self.face.set_caption(f"Buddy: {reply.strip()[:60]}")
 
             def on_tool(name, args):
                 from .tools import describe_call
@@ -255,6 +259,8 @@ def main() -> None:
     ap.add_argument("--mute", action="store_true", help="don't speak replies (with --text)")
     ap.add_argument("--wav", nargs="+", metavar="FILE", help="feed in recordings as if spoken")
     ap.add_argument("--no-face", action="store_true", help="don't open the face window")
+    ap.add_argument("--xiao", action="store_true",
+                    help="talk through the XIAO (Buddy's body) instead of the laptop microphone")
     ap.add_argument("--config", help="extra settings file to layer on top")
     ap.add_argument("--debug", action="store_true", help="print what each lookup returned")
     args = ap.parse_args()
@@ -275,6 +281,15 @@ def main() -> None:
 
     def run():
         try:
+            if args.xiao:
+                from .bridge import DeviceFace
+                from .bridge import run as run_bridge
+
+                device_face = DeviceFace(face if use_face else None)
+                buddy = Buddy(cfg, device_face, mute=False, need_ears=True)
+                buddy.brain.debug = args.debug
+                run_bridge(buddy, cfg, device_face)
+                return
             buddy = Buddy(cfg, face, mute=args.mute and args.text,
                           need_ears=not args.text)
             buddy.brain.debug = args.debug

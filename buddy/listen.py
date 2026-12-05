@@ -46,7 +46,7 @@ class Listener:
     def __init__(self, cfg: dict, wake, on_listening: Callable[[], None],
                  on_audio: Callable[[np.ndarray, float, int], None], on_cancel: Callable[[], None],
                  transcribe: Callable[[np.ndarray], str] | None = None,
-                 on_follow_up: Callable[[], None] | None = None):
+                 on_follow_up: Callable[[], None] | None = None, mic: bool = True):
         import sherpa_onnx
 
         a, h = cfg["audio"], cfg["hands_free"]
@@ -106,13 +106,40 @@ class Listener:
         self._keep_ignored = False
         self._recent: deque = deque(maxlen=PREROLL_BLOCKS)
         self._blocks: queue.Queue = queue.Queue()
+        # mic=False: audio comes from elsewhere (the XIAO, through feed()), not this laptop.
         self._stream = sd.InputStream(samplerate=RATE, channels=1, dtype="float32", blocksize=BLOCK,
-                                      device=self.device, callback=self._callback)
+                                      device=self.device, callback=self._callback) if mic else None
         threading.Thread(target=self._loop, daemon=True).start()
 
     # ---- Control (called by the conversation loop and the talk key) ----
     def start(self) -> None:
-        self._stream.start()
+        if self._stream is not None:
+            self._stream.start()
+
+    def feed(self, block: np.ndarray) -> None:
+        """Audio from another source (16 kHz mono float32, ideally 0.1 s blocks)."""
+        self._blocks.put(block)
+
+    def begin(self, timeout: float, ignore_s: float = 0.0) -> None:
+        """Start recording a question now (used when the XIAO says it is listening)."""
+        with self._lock:
+            self._begin_recording(timeout, ignore_s=ignore_s)
+
+    def finish(self) -> None:
+        """End the question now with what was recorded (e.g. the XIAO's button was released)."""
+        with self._lock:
+            if self.state != "recording":
+                return
+            audio = self._take()
+            self.last_text = None  # Not transcribed yet.
+            self.state = "busy"
+        self._deliver(audio)
+
+    def stop(self) -> None:
+        """Stop recording and ignore audio until begin() is called again."""
+        with self._lock:
+            self.state = "busy"
+            self._frames = []
 
     def busy(self) -> None:
         """Buddy is thinking or speaking: ignore the microphone."""
@@ -207,7 +234,14 @@ class Listener:
 
     def _loop(self) -> None:
         while True:
-            block = self._blocks.get()
+            try:
+                block = self._blocks.get(timeout=0.5)
+            except queue.Empty:
+                # No audio arriving (the XIAO's stream stalled or stopped). While recording,
+                # count it as silence so the time-outs still happen.
+                if self.state != "recording":
+                    continue
+                block = np.zeros(BLOCK, np.float32)
             heard = None
             finished = None
             with self._lock:
