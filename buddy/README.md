@@ -129,6 +129,17 @@ uv run python -m buddy.face_sim
 
 ## Chinese
 
+> **Switched off for now (5 Dec 2026)**, until a Chinese speaker can review it. While it's off:
+> - the Chinese speech recogniser and Chinese voice don't load;
+> - "你好巴迪" doesn't wake Buddy;
+> - Buddy answers any Chinese message in English, saying it can only speak English for now.
+>
+> To switch it back on, in `buddy/config.yaml`:
+> - set `stt: chinese: true` and `tts: chinese: true`;
+> - add `"你好巴迪"` back to `wake: phrases`.
+>
+> Everything below describes how it works when on.
+
 Buddy understands and speaks Mandarin Chinese as well as English. Talk to it in Chinese and it answers in Chinese. Ask in English for something "in Chinese for my friend" and it switches for that reply.
 
 | Part | English | Chinese |

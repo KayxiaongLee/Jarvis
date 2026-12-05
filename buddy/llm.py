@@ -30,6 +30,7 @@ ABOUT_BUDDY = re.compile(
 
 
 ZH_NOTE = "（请用中文回答。）"  # Added to Chinese questions: "Please answer in Chinese."
+EN_NOTE = "(Answer in English.)"  # Added to Chinese messages while Chinese is switched off.
 
 
 def _part_of_day(hour: int) -> str:
@@ -42,6 +43,20 @@ def _part_of_day(hour: int) -> str:
     if hour < 22:
         return "evening"
     return "late at night"
+
+
+# Language rules for the personality, picked by the tts: chinese setting.
+LANGUAGE_RULES = {
+    True: "You speak English and Chinese (Mandarin). Reply in the language of {user}'s latest "
+          "message, also when you're talking to a visitor: a message in Chinese always gets a "
+          "reply in Chinese. If {user} asks you to say something in the other language, for "
+          "example in Chinese for a friend, say it in that language. Write Chinese in simplified "
+          "characters, with Chinese punctuation. In Chinese, write {user}'s name as \"{user}\" in "
+          "English letters, and your own name as 巴迪. The emotion tag always stays in English.",
+    # Chinese is switched off until a Chinese speaker can review it (Kaylum, 5 Dec 2026).
+    False: "You speak English only. If someone talks to you in another language or asks you to "
+           "speak one, say in English, kindly, that you're still learning other languages.",
+}
 
 
 def _question_words(text: str) -> set[str]:
@@ -100,12 +115,7 @@ show your tone. Never reuse their wording, and never act as if they happened.
 - Skip stock assistant phrases such as "How can I help you today?", "What's next?" and \
 "Is there anything else?".
 - {pronoun_rule}
-- You speak English and Chinese (Mandarin). Reply in the language of {user}'s latest message, \
-also when you're talking to a visitor: a message in Chinese always gets a reply in Chinese. If \
-{user} asks you to say something in the other language, for example in Chinese for a friend, \
-say it in that language. Write Chinese in simplified characters, with Chinese punctuation. \
-In Chinese, write {user}'s name as "{user}" in English letters, and your own name as 巴迪. \
-The emotion tag always stays in English.
+- {language_rule}
 - Begin every reply with exactly one emotion tag in square brackets, chosen from: {moods}. \
 The tag sets the expression on your face and is never spoken.
 
@@ -201,8 +211,12 @@ class Brain:
         pronouns = (cfg.get("user_pronouns") or "").strip()
         pronoun_rule = (f"{user}'s pronouns are {pronouns}." if pronouns else
                         f"Never use he, she, him, her or his for {user}: say \"{user}\" or \"you\".")
-        self.system = PERSONALITY.format(user=user, moods=" ".join(f"[{m}]" for m in MOODS),
-                                         moods_plain=", ".join(MOODS), pronoun_rule=pronoun_rule)
+        self.chinese = bool(cfg["tts"].get("chinese"))
+        self.system = PERSONALITY.format(
+            user=user, moods=" ".join(f"[{m}]" for m in MOODS), moods_plain=", ".join(MOODS),
+            pronoun_rule=pronoun_rule, language_rule=LANGUAGE_RULES[self.chinese].format(user=user))
+        # The Chinese example only makes sense when Buddy can speak Chinese.
+        self.examples = [(q, a) for q, a in EXAMPLES if self.chinese or not re.search(r"[㐀-鿿]", q)]
         self.history: list[dict] = []
         self.last_stats: dict = {}
         self.last_raw = ""
@@ -242,14 +256,15 @@ class Brain:
         # goes into the new message at the end, so earlier messages stay exactly the same.
         self._trim()
         msgs = [{"role": "system", "content": self.system}]
-        for q, a in EXAMPLES:
+        for q, a in self.examples:
             msgs += [{"role": "user", "content": q},
                      {"role": "assistant", "content": a.format(user=self.user)}]
         msgs += self.history
         now = datetime.now()
         # The part of the day is spelled out: the 4B model misread "15:18" as five o'clock.
         stamp = f"{now:%A %d %B %Y, %H:%M}, {_part_of_day(now.hour)}"
-        chinese = bool(re.search(r"[㐀-鿿]", user_text))
+        has_chinese = bool(re.search(r"[㐀-鿿]", user_text))
+        chinese = self.chinese and has_chinese
         note = ""
         if self._asked_before(user_text):
             # Without this the model reuses its earlier answer almost word for word.
@@ -258,6 +273,9 @@ class Brain:
             # The long English personality pulls the model into English (half of the
             # Chinese questions got English replies in testing without this).
             note += " " + ZH_NOTE
+        elif has_chinese:
+            # Chinese switched off: answer in English (the voice can only speak English).
+            note += " " + EN_NOTE
         msgs.append({"role": "user", "content": f"[{stamp}] {user_text}{note}"})
         return msgs
 
@@ -269,7 +287,7 @@ class Brain:
             if m["role"] != "user":
                 continue
             old_text = re.sub(r"^\[[^\]]*\]\s*", "", m["content"])
-            for n in [*SIMILAR_NOTES.values(), ZH_NOTE]:
+            for n in [*SIMILAR_NOTES.values(), ZH_NOTE, EN_NOTE]:
                 old_text = old_text.replace(n, "")
             if about_me and ABOUT_BUDDY.search(old_text):
                 return True
@@ -297,7 +315,7 @@ class Brain:
                 self.last_mood = mood
                 show(mood)
 
-        chinese_question = bool(re.search(r"[㐀-鿿]", user_text))
+        chinese_question = self.chinese and bool(re.search(r"[㐀-鿿]", user_text))
         asked = requested_mood(user_text)
         if asked:
             self.last_mood = asked
@@ -325,7 +343,7 @@ class Brain:
                     for c in calls]})
                 if not spoken:
                     spoken = True
-                    yield FILLERS["zh" if re.search("[㐀-鿿]", user_text) else "en"]
+                    yield FILLERS["zh" if chinese_question else "en"]
                 for c in calls:
                     args = dict(c.function.arguments or {})
                     if on_tool:

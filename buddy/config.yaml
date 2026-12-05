@@ -17,7 +17,9 @@ llm:
 stt:
   model: nemo-parakeet-tdt-0.6b-v3
   quantization: int8
-  chinese: true            # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
+  # Chinese is off until a Chinese speaker can review it. Set both chinese: true (here and
+  # under tts) and add "你好巴迪" back to wake: phrases to switch it on again.
+  chinese: false           # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
   sensevoice_dir: models/sensevoice/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09
 
 tts:
@@ -27,7 +29,7 @@ tts:
   voice: af_heart
   speed: 1.0               # Above 1.0 talks faster (and needs a little less CPU).
   piper_model: models/piper/en_US-lessac-medium.onnx
-  chinese: true            # Speak Chinese replies with Kokoro's Chinese model.
+  chinese: false           # Speak Chinese replies with Kokoro's Chinese model (off for now).
   zh_model: models/kokoro-zh/kokoro-v1.1-zh.fp16.onnx   # Not the int8 one: 10x slower here.
   zh_voices: models/kokoro-zh/voices-v1.1-zh.bin
   zh_config: models/kokoro-zh/config.json
@@ -48,7 +50,7 @@ face:
 
 wake:
   enabled: true            # Listen for the wake word all the time (push-to-talk still works).
-  phrases: ["hey buddy", "你好巴迪"]
+  phrases: ["hey buddy"]   # Chinese off for now; was ["hey buddy", "你好巴迪"]
   variants:                # Other ways people say it (heard 38 of 40 test clips, up from 35).
     hey buddy: ["HH EY1 B AH1 T IY0", "HH EY0 B AH1 D IY0", "HH EY1 B AH0 D IY0", "HH EY1 B AA1 D IY0"]
   threshold: 0.25          # Lower = wakes more easily (and by mistake more often).

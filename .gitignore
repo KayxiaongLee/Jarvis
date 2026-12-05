@@ -15,3 +15,6 @@ bench/clips/voice_*.wav
 
 # Generated audio from the benchmarks.
 bench/samples/
+
+# XiaoZhi firmware source (cloned separately; our board definition lives in firmware/xiao_sense_board).
+firmware/xiaozhi-esp32/
