@@ -140,6 +140,12 @@ public:
     virtual AudioCodec* GetAudioCodec() override {
         static NoAudioCodecSimplexPdm audio_codec(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
             AUDIO_SPK_BCLK, AUDIO_SPK_LRCK, AUDIO_SPK_DOUT, AUDIO_MIC_PDM_CLK, AUDIO_MIC_PDM_DATA);
+        static bool gain_set = false;
+        if (!gain_set) {
+            // Boost the quiet PDM mic (NoAudioCodecSimplexPdm multiplies each sample by this).
+            audio_codec.SetInputGain(AUDIO_MIC_GAIN);
+            gain_set = true;
+        }
         return &audio_codec;
     }
 

@@ -13,6 +13,10 @@
 // Built-in PDM microphone on the Sense expansion board.
 #define AUDIO_MIC_PDM_CLK  GPIO_NUM_42
 #define AUDIO_MIC_PDM_DATA GPIO_NUM_41
+// The Sense mic is quiet: without a boost Kaylum's "Hey Buddy" peaked at 0.12 of full scale
+// (loud parts -29 dB), too quiet for the on-device wake word. x6 gave -20 dB and still no
+// wake; x10 is about +20 dB.
+#define AUDIO_MIC_GAIN     10
 
 // MAX98357A amplifier (Phase 6; nothing is connected yet, so speech plays nowhere until then).
 #define AUDIO_SPK_BCLK GPIO_NUM_43  // D6

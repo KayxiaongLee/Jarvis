@@ -18,11 +18,17 @@ $env:PATH = "$py;$env:PATH"
 
 uv run --project (Split-Path $here) python (Join-Path $here "install_board.py")
 Set-Location $xiaozhi
-if ($Clean -or -not (Test-Path "build")) {
-    # Start from a fresh configuration so buddy.sdkconfig is applied.
+if (-not (Test-Path "build")) {
+    # First build: choose the chip and apply our settings.
     Remove-Item -ErrorAction SilentlyContinue sdkconfig
     idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.buddy" set-target esp32s3
     if ($LASTEXITCODE -ne 0) { throw "set-target failed" }
+} elseif ($Clean) {
+    # Settings changed: regenerate the configuration from buddy.sdkconfig. Unlike set-target,
+    # this keeps the compiled files, so only what the new settings affect is rebuilt.
+    Remove-Item -ErrorAction SilentlyContinue sdkconfig
+    idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.buddy" reconfigure
+    if ($LASTEXITCODE -ne 0) { throw "reconfigure failed" }
 }
 idf.py "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.buddy" build
 if ($LASTEXITCODE -ne 0) { throw "build failed" }

@@ -41,6 +41,7 @@ def main() -> None:
         if f.is_file():
             shutil.copy2(f, target / f.name)
     shutil.copy2(HERE / "buddy.sdkconfig", XIAOZHI / "sdkconfig.buddy")
+    shutil.copy2(HERE / "partitions-buddy-8m.csv", XIAOZHI / "partitions" / "buddy-8m.csv")
     print(f"Copied board files and settings to {target}")
 
     kconfig = XIAOZHI / "main" / "Kconfig.projbuild"

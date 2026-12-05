@@ -5,15 +5,26 @@
 CONFIG_BOARD_TYPE_BUDDY_XIAO_S3_SENSE=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/v2/8m.csv"
+# Our own 8 MB layout: one 3.5 MB app slot, 4.4 MB of assets (firmware/partitions-buddy-8m.csv).
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/buddy-8m.csv"
 
 # English menus and messages on the screen.
 CONFIG_LANGUAGE_EN_US=y
 
-# Where the XIAO asks for its server: Buddy's bridge on this laptop (buddy/bridge.py).
-# If the laptop's address changes, change it here and rebuild, or type the new one into the
-# XIAO's Wi-Fi setup page (advanced settings).
+# Where the XIAO asks for its server: Buddy's bridge on this laptop (buddy/bridge.py), here its
+# address on Kaylum's phone hotspot. An address typed into the XIAO's Wi-Fi setup page
+# (advanced settings) is saved on the XIAO and takes precedence over this one.
 CONFIG_OTA_URL="http://192.168.137.1:8765/xiaozhi/ota/"
 
-# Step 1: no wake word yet. Press the BOOT button to talk.
-CONFIG_WAKE_WORD_DISABLED=y
+# Wake word "Hey Buddy", heard on the XIAO itself by Espressif's English speech-command model
+# (MultiNet 7, mn7_en), which takes the phrase as plain text. XiaoZhi's assets builder puts the
+# model and the phrase into the assets partition. The BOOT button still works too.
+CONFIG_WAKE_WORD_DISABLED=n
+CONFIG_USE_CUSTOM_WAKE_WORD=y
+CONFIG_CUSTOM_WAKE_WORD="hey buddy"
+CONFIG_CUSTOM_WAKE_WORD_DISPLAY="Hey Buddy"
+# 1-99: lower wakes more easily (and by mistake more often). XiaoZhi's default is 20; 20 never
+# woke on Kaylum's voice (with a 6x mic boost), so trying 10.
+CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=10
+CONFIG_SR_MN_EN_MULTINET7_QUANT=y
+CONFIG_SR_MN_CN_NONE=y

@@ -1,0 +1,11 @@
+# Buddy's flash layout for the XIAO ESP32-S3 (8 MB).
+# XiaoZhi's 8m.csv keeps two 2.9 MB app slots for over-the-air updates and 2 MB of assets.
+# Buddy is updated over USB, so one 3.5 MB app slot ("factory": the app with the wake-word code is 3.2 MB) leaves 4.4 MB
+# of assets: the English wake-word model (mn7_en, 2.7 MB) plus fonts and faces (about 1 MB).
+# nvs (Wi-Fi and settings) stays where it was, so a re-flash keeps them.
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x4000,
+otadata,  data, ota,     0xd000,   0x2000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x20000,  0x380000,
+assets,   data, spiffs,  0x3A0000, 0x460000,

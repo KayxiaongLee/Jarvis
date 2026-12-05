@@ -151,6 +151,11 @@ class Bridge:
         pass  # The XIAO shows "listening" itself.
 
     def _on_audio(self, audio, t_end, turn) -> None:
+        if len(audio):  # How loud the XIAO's microphone is (for tuning its gain and wake word).
+            peak = float(np.abs(audio).max())
+            loud = np.sort(np.abs(audio))[int(len(audio) * 0.99)]
+            print(f"   [XIAO mic level: peak {peak:.3f}, loud parts {loud:.3f} "
+                  f"({20 * np.log10(max(loud, 1e-6)):.0f} dB below full scale)]", flush=True)
         if self.listener.last_waited >= 0.1:
             print(f"   [you might not have finished, so I waited {self.listener.last_waited:.1f} s longer]",
                   flush=True)
