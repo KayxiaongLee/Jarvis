@@ -3,7 +3,7 @@
     uv run python -m buddy --xiao
 
 The XIAO (running XiaoZhi firmware with our board definition, firmware/buddy-xiao-s3-sense)
-hears "Hey Buddy", then streams its microphone here over Wi-Fi. This server:
+hears its wake word ("Jarvis"), then streams its microphone here over Wi-Fi. This server:
   POST /xiaozhi/ota/   tells the XIAO where to connect (XiaoZhi asks this at start-up)
   GET  /xiaozhi/v1/    the live WebSocket: Opus audio in, and back out to the XIAO:
                        what you said (stt), Buddy's mood (llm emotion) and words (tts)
@@ -133,8 +133,13 @@ class Bridge:
     def __init__(self, buddy, cfg: dict, face: DeviceFace):
         from .listen import Listener
 
-        self.buddy, self.cfg, self.face = buddy, cfg, face
         b = cfg.get("bridge", {})
+        # The XIAO has its own wake word ("Jarvis"); trim that, not the laptop's "Hey Buddy",
+        # from the start of what was heard.
+        cfg = {**cfg, "wake": {**cfg["wake"], "enabled": True,
+                               "phrases": b.get("wake_phrases", ["hey jarvis", "jarvis"])}}
+        buddy.cfg = cfg
+        self.buddy, self.cfg, self.face = buddy, cfg, face
         self.port = b.get("port", 8765)
         self.host = b.get("host") or lan_address()
         h = cfg["hands_free"]
@@ -160,7 +165,7 @@ class Bridge:
             print(f"   [you might not have finished, so I waited {self.listener.last_waited:.1f} s longer]",
                   flush=True)
         heard = self.buddy.hear(audio, t_end, self.listener.last_text)
-        if heard == "wake":  # Only "Hey Buddy" was heard: keep listening for the question.
+        if heard == "wake":  # Only the wake word was heard: keep listening for the question.
             self.listener.begin(self.start_timeout)
         elif heard == "answered":
             self.replied = True  # The XIAO now goes back to listening and says so.
@@ -171,7 +176,7 @@ class Bridge:
         self._hang_up("no more questions")
 
     def _hang_up(self, why: str) -> None:
-        print(f"   [{why}: the XIAO goes back to waiting for \"Hey Buddy\"]", flush=True)
+        print(f"   [{why}: the XIAO goes back to waiting for \"Jarvis\"]", flush=True)
         self.listener.stop()
         if self.loop and self.ws is not None:
             asyncio.run_coroutine_threadsafe(self.ws.close(), self.loop)
@@ -287,7 +292,7 @@ class Bridge:
             await web.TCPSite(runner, "0.0.0.0", self.port).start()
             print(f"\nBuddy is waiting for the XIAO. Its setup address (OTA URL) is:\n"
                   f"   http://{self.host}:{self.port}/xiaozhi/ota/\n"
-                  f"Say \"Hey Buddy\" to the XIAO, or press its BOOT button, then speak. "
+                  f"Say \"Jarvis\" to the XIAO, or press its BOOT button, then speak. "
                   f"Press Ctrl+C to stop.\n", flush=True)
             await asyncio.Event().wait()
 

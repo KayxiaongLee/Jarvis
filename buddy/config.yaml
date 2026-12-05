@@ -90,3 +90,4 @@ tools:
 bridge:                    # Talking through the XIAO: uv run python -m buddy --xiao
   port: 8765               # The XIAO connects to this laptop on this port.
   host: ""                 # This laptop's home-network address; empty = find it automatically.
+  wake_phrases: ["hey jarvis", "jarvis"]   # The XIAO's wake word, trimmed from what was heard.

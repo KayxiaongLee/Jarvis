@@ -16,15 +16,14 @@ CONFIG_LANGUAGE_EN_US=y
 # (advanced settings) is saved on the XIAO and takes precedence over this one.
 CONFIG_OTA_URL="http://192.168.137.1:8765/xiaozhi/ota/"
 
-# Wake word "Hey Buddy", heard on the XIAO itself by Espressif's English speech-command model
-# (MultiNet 7, mn7_en), which takes the phrase as plain text. XiaoZhi's assets builder puts the
-# model and the phrase into the assets partition. The BOOT button still works too.
+# Wake word "Jarvis": Espressif's trained WakeNet model (wn9_jarvis_tts), heard on the XIAO
+# itself. The BOOT button still works too.
+# Tried first: a custom "Hey Buddy" with the English speech-command model (MultiNet 7, mn7_en,
+# CONFIG_USE_CUSTOM_WAKE_WORD). Its confidence for Kaylum's voice was ~0.1, so it woke about
+# once in six tries even at threshold 10 (default 20), so Kaylum chose a built-in wake word.
 CONFIG_WAKE_WORD_DISABLED=n
-CONFIG_USE_CUSTOM_WAKE_WORD=y
-CONFIG_CUSTOM_WAKE_WORD="hey buddy"
-CONFIG_CUSTOM_WAKE_WORD_DISPLAY="Hey Buddy"
-# 1-99: lower wakes more easily (and by mistake more often). XiaoZhi's default is 20; 20 never
-# woke on Kaylum's voice (with a 6x mic boost), so trying 10.
-CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=10
-CONFIG_SR_MN_EN_MULTINET7_QUANT=y
+CONFIG_USE_AFE_WAKE_WORD=y
+CONFIG_USE_CUSTOM_WAKE_WORD=n
+CONFIG_SR_WN_WN9_JARVIS_TTS=y
+CONFIG_SR_MN_EN_NONE=y
 CONFIG_SR_MN_CN_NONE=y

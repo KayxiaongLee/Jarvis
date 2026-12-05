@@ -129,7 +129,9 @@ public:
         InitializeSpi();
         InitializeDisplay();
         InitializeButtons();
+#if CAMERA_ENABLED
         InitializeCamera();
+#endif
     }
 
     virtual Led* GetLed() override {
@@ -155,6 +157,18 @@ public:
 
     virtual Camera* GetCamera() override {
         return camera_;
+    }
+
+    // Keep Wi-Fi fully awake. XiaoZhi lets it doze when idle (maximum modem sleep: the radio
+    // wakes about once a second). On Kaylum's phone hotspot that lost 25% of pings, with
+    // 6-second gaps, so the XIAO couldn't reach the laptop after "Jarvis" and got stuck on
+    // "Listening". The XIAO runs on USB power for now; revisit with the battery (Phase 6).
+    virtual void SetPowerSaveLevel(PowerSaveLevel level) override {
+#if WIFI_ALWAYS_AWAKE
+        WifiBoard::SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE);
+#else
+        WifiBoard::SetPowerSaveLevel(level);
+#endif
     }
 };
 

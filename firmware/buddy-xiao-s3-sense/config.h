@@ -23,6 +23,10 @@
 #define AUDIO_SPK_LRCK GPIO_NUM_44  // D7
 #define AUDIO_SPK_DOUT GPIO_NUM_6   // D5
 
+// ---- Wi-Fi ----
+// 1 = never let Wi-Fi doze (reliable on a phone hotspot, uses more power). See the .cc file.
+#define WIFI_ALWAYS_AWAKE 1
+
 // ---- Button and light ----
 #define BOOT_BUTTON_GPIO  GPIO_NUM_0   // The XIAO's BOOT button: tap to talk, or Wi-Fi setup at start-up.
 #define BUILTIN_LED_GPIO  GPIO_NUM_21  // The XIAO's orange user LED (on when the pin is low).
@@ -46,6 +50,9 @@
 #define DISPLAY_RGB_ORDER    LCD_RGB_ELEMENT_ORDER_BGR
 
 // ---- Camera on the Sense expansion board (OV2640/OV3660) ----
+// 0 = don't start the camera. Its 20 MHz clock (XCLK) runs all the time once started and may
+// interfere with the XIAO's Wi-Fi (being tested: 25-33% ping loss to the phone hotspot).
+#define CAMERA_ENABLED 0
 // From Espressif's CAMERA_MODEL_XIAO_ESP32S3 pin map (arduino-esp32 camera_pins.h).
 #define CAMERA_PIN_D0    GPIO_NUM_15
 #define CAMERA_PIN_D1    GPIO_NUM_17
