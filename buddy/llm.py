@@ -32,6 +32,15 @@ ABOUT_BUDDY = re.compile(
 ZH_NOTE = "（请用中文回答。）"  # Added to Chinese questions: "Please answer in Chinese."
 EN_NOTE = "(Answer in English.)"  # Added to Chinese messages while Chinese is switched off.
 
+# A reply that promises a lookup ("I'm checking for you now", "let me look that up", 我查一下)...
+PROMISE = re.compile(
+    r"\b(let me (check|look|see|find|search)|i'?ll (check|look|find|search)|"
+    r"i'?m (checking|looking|searching)|checking (for you|now|that|on)|looking (it|that) up|"
+    r"just a sec(ond)?|one moment|give me a (sec|second|moment))\b|我查一下|我帮你查|稍等",
+    re.I)
+# ...but made none gets this, so it actually looks it up before answering.
+LOOKUP_NUDGE = "(You said you'd look that up, but you didn't use a tool. Use your tools now, then answer.)"
+
 
 def _part_of_day(hour: int) -> str:
     if hour < 5:
@@ -287,6 +296,8 @@ class Brain:
             if m["role"] != "user":
                 continue
             old_text = re.sub(r"^\[[^\]]*\]\s*", "", m["content"])
+            if m["content"] == LOOKUP_NUDGE:
+                continue
             for n in [*SIMILAR_NOTES.values(), ZH_NOTE, EN_NOTE]:
                 old_text = old_text.replace(n, "")
             if about_me and ABOUT_BUDDY.search(old_text):
@@ -321,6 +332,7 @@ class Brain:
             self.last_mood = asked
             show(asked)
         on_emotion = model_mood
+        used_tool = nudged = False
         try:
             # The tool list is always sent, even on the last round: changing it would change
             # the start of the prompt and force the model to re-read everything.
@@ -337,7 +349,16 @@ class Brain:
                         stream.close()
                 if not calls:
                     messages.append({"role": "assistant", "content": self.last_raw})
+                    if not used_tool and not nudged and PROMISE.search(self.last_raw):
+                        # It said "I'm checking for you now" but didn't look anything up (seen
+                        # live: "Just a sec while I look up the solar line prices", then nothing).
+                        # Hold it to its word: one more round, told to use its tools.
+                        nudged = True
+                        messages.append({"role": "user", "content": LOOKUP_NUDGE})
+                        yield " "  # Keep the promise and the answer apart: "Just a sec. Silver..."
+                        continue
                     return
+                used_tool = True
                 messages.append({"role": "assistant", "content": self.last_raw, "tool_calls": [
                     {"function": {"name": c.function.name, "arguments": dict(c.function.arguments)}}
                     for c in calls]})

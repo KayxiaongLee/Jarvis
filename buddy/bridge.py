@@ -53,6 +53,19 @@ def lan_address() -> str:
     raise RuntimeError("Couldn't find this laptop's home-network address; set bridge: host.")
 
 
+# Windows Mobile hotspot always gives the laptop this address on its own hotspot.
+HOTSPOT_ADDRESS = "192.168.137.1"
+
+
+def laptop_hotspot_on() -> bool:
+    """Is Windows Mobile hotspot running (the laptop has 192.168.137.1)?"""
+    try:
+        return HOTSPOT_ADDRESS in {i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None,
+                                                                         socket.AF_INET)}
+    except OSError:
+        return False
+
+
 class OpusIn:
     """Decodes the XIAO's Opus frames (16 kHz mono, 60 ms) into 16 kHz float32 audio."""
 
@@ -290,8 +303,13 @@ class Bridge:
             runner = web.AppRunner(app)
             await runner.setup()
             await web.TCPSite(runner, "0.0.0.0", self.port).start()
-            print(f"\nBuddy is waiting for the XIAO. Its setup address (OTA URL) is:\n"
-                  f"   http://{self.host}:{self.port}/xiaozhi/ota/\n"
+            # The XIAO normally uses the laptop's own Mobile hotspot (a phone hotspot dropped
+            # 25-70% of messages between them), where the laptop is always 192.168.137.1.
+            host = HOTSPOT_ADDRESS if laptop_hotspot_on() else self.host
+            where = ("on the laptop's Mobile hotspot" if host == HOTSPOT_ADDRESS else
+                     "Mobile hotspot is OFF, so on this network (turn the hotspot on for the XIAO)")
+            print(f"\nBuddy is waiting for the XIAO, {where}. Its setup address (OTA URL) is:\n"
+                  f"   http://{host}:{self.port}/xiaozhi/ota/\n"
                   f"Say \"Jarvis\" to the XIAO, or press its BOOT button, then speak. "
                   f"Press Ctrl+C to stop.\n", flush=True)
             await asyncio.Event().wait()
