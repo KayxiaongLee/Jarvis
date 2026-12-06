@@ -35,6 +35,13 @@ SCHEMAS = [
             "place": {"type": "string", "description": "City name. Leave empty for the user's home city."},
             "day": {"type": "string", "description": "today, tomorrow, a weekday name, or YYYY-MM-DD"}}}}},
     {"type": "function", "function": {
+        "name": "get_time",
+        "description": "The current time and date in another city or country (time zones). "
+                       "Use this for any 'what time is it in ...' question, never get_weather.",
+        "parameters": {"type": "object", "required": ["place"], "properties": {
+            "place": {"type": "string", "description": "City or country IN ENGLISH, even if the user "
+                      "asked in Chinese (东京 -> Tokyo), e.g. London, New York, America, Japan"}}}}},
+    {"type": "function", "function": {
         "name": "get_price",
         "description": "Live price of a stock, market index, commodity, cryptocurrency or exchange rate. "
                        "Use this for any price question instead of web_search.",
@@ -54,6 +61,26 @@ PRICE_NAMES = {
     "bitcoin": "BTC-USD", "btc": "BTC-USD", "ethereum": "ETH-USD", "eth": "ETH-USD",
     "usd/cny": "CNY=X", "usd to cny": "CNY=X", "usd/rmb": "CNY=X", "dollar to yuan": "CNY=X",
     "eur/usd": "EURUSD=X", "gbp/usd": "GBPUSD=X", "usd/jpy": "JPY=X", "usd/zar": "ZAR=X",
+}
+
+# Countries spanning several time zones: give the main ones rather than one guess.
+# (Kaylum asked "What is the time right now in America?" and got New York's weather.)
+MULTI_ZONE = {
+    "america": "usa", "usa": "usa", "us": "usa", "u.s.": "usa", "the us": "usa", "the usa": "usa",
+    "united states": "usa", "the united states": "usa", "the states": "usa", "美国": "usa",
+    "canada": "canada", "加拿大": "canada", "australia": "australia", "澳大利亚": "australia",
+    "russia": "russia", "俄罗斯": "russia", "brazil": "brazil", "巴西": "brazil",
+    "mexico": "mexico", "墨西哥": "mexico", "indonesia": "indonesia",
+}
+ZONES = {
+    "usa": [("New York (Eastern)", "America/New_York"), ("Chicago (Central)", "America/Chicago"),
+            ("Denver (Mountain)", "America/Denver"), ("Los Angeles (Pacific)", "America/Los_Angeles")],
+    "canada": [("Toronto", "America/Toronto"), ("Vancouver", "America/Vancouver")],
+    "australia": [("Sydney", "Australia/Sydney"), ("Perth", "Australia/Perth")],
+    "russia": [("Moscow", "Europe/Moscow"), ("Vladivostok", "Asia/Vladivostok")],
+    "brazil": [("São Paulo", "America/Sao_Paulo"), ("Manaus", "America/Manaus")],
+    "mexico": [("Mexico City", "America/Mexico_City"), ("Tijuana", "America/Tijuana")],
+    "indonesia": [("Jakarta", "Asia/Jakarta"), ("Bali", "Asia/Makassar")],
 }
 
 # Open-Meteo weather codes, in words.
@@ -90,6 +117,8 @@ class Tools:
                 return self.get_weather(**args)
             if name == "get_price":
                 return self.get_price(**args)
+            if name == "get_time":
+                return self.get_time(**args)
             return f"There is no tool called {name}."
         except Exception as e:
             return f"The {name} tool failed: {type(e).__name__}: {str(e)[:150]}"
@@ -189,19 +218,49 @@ class Tools:
             lines.append(f"- page {n}: {h.get('title', '').strip()} ({when}{site}): {body}")
         return "\n".join(lines)
 
-    # ---- Weather (Open-Meteo, no account needed) ----
-    def get_weather(self, place: str = "", day: str = "today") -> str:
-        place = (place or self.home_city).strip()
-        if not place:
-            return "No place given and no home city is set. Ask which city."
+    # ---- Places (Open-Meteo's geocoding, no account needed) ----
+    def _find_place(self, place: str) -> dict | None:
+        """Look a place up by name: coordinates, country and time zone."""
         # Chinese names (北京) are only found when searching in Chinese. Several places often
         # share a name, so take the one with the most people (the big city, not a village).
         lang = "zh" if re.search(r"[㐀-鿿]", place) else "en"
         found = self.http.get("https://geocoding-api.open-meteo.com/v1/search",
                               params={"name": place, "count": 5, "language": lang}).json().get("results")
-        if not found:
+        return max(found, key=lambda r: r.get("population") or 0) if found else None
+
+    # ---- Time in other places (time zones from the laptop's own clock) ----
+    def get_time(self, place: str = "") -> str:
+        from zoneinfo import ZoneInfo
+
+        here = datetime.now().astimezone()
+        place = (place or "").strip()
+        if not place:
+            return f"Here it is {here:%H:%M} ({_twelve(here)}) on {here:%A %d %B}."
+        zones = ZONES.get(MULTI_ZONE.get(place.lower().strip(" ?.")))
+        if zones is None:
+            g = self._find_place(place)
+            if not g or not g.get("timezone"):
+                return f"Could not find a place called {place}."
+            where = ", ".join(p for p in (g["name"], g.get("country")) if p)
+            zones = [(where, g["timezone"])]
+        lines = []
+        for where, tz in zones:
+            t = datetime.now(ZoneInfo(tz))
+            gap = (t.utcoffset() - here.utcoffset()).total_seconds() / 3600
+            unit = "hour" if abs(gap) == 1 else "hours"
+            rel = ("the same time as here" if gap == 0 else
+                   f"{abs(gap):g} {unit} {'ahead of' if gap > 0 else 'behind'} here")
+            lines.append(f"{where}: {t:%H:%M} ({_twelve(t)}) on {t:%A %d %B}, {rel}.")
+        return "\n".join(lines)
+
+    # ---- Weather (Open-Meteo, no account needed) ----
+    def get_weather(self, place: str = "", day: str = "today") -> str:
+        place = (place or self.home_city).strip()
+        if not place:
+            return "No place given and no home city is set. Ask which city."
+        g = self._find_place(place)
+        if not g:
             return f"Could not find a place called {place}."
-        g = max(found, key=lambda r: r.get("population") or 0)
         fc = self.http.get("https://api.open-meteo.com/v1/forecast", params={
             "latitude": g["latitude"], "longitude": g["longitude"], "timezone": "auto", "forecast_days": 7,
             "current": "temperature_2m,weather_code,wind_speed_10m",
@@ -221,6 +280,11 @@ class Tools:
             out += (f" Right now: {c['temperature_2m']:.0f}°C, "
                     f"{WEATHER_WORDS.get(c['weather_code'], 'mixed')}, wind {c['wind_speed_10m']:.0f} km/h.")
         return out
+
+
+def _twelve(t: datetime) -> str:
+    """5:57 am style."""
+    return f"{t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'}"
 
 
 def _when(h: dict) -> str:
