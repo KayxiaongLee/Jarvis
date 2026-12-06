@@ -21,3 +21,13 @@ firmware/xiaozhi-esp32/
 
 # Photos taken by the XIAO camera tests: pictures of the room, kept off git.
 bench/snaps/
+
+# A spare test clip kept on disk only (not used by any script).
+bench/clips/zh_question.wav
+
+# Secrets and local settings, in case any are ever created.
+.env
+.env.*
+*.pem
+*.key
+secrets*

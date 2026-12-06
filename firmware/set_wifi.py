@@ -23,7 +23,6 @@ PORT = "COM11"
 NVS_OFFSET, NVS_SIZE = "0x9000", "0x4000"  # firmware/partitions-buddy-8m.csv
 IDF = Path.home() / "esp" / "esp-idf"
 IDF_PYTHON = Path.home() / ".espressif" / "python_env" / "idf6.1_py3.11_env" / "Scripts" / "python.exe"
-DEFAULT_SSID = ""                       # the laptop's Mobile hotspot
 DEFAULT_OTA = "http://192.168.137.1:8765/xiaozhi/ota/"      # the laptop on its own hotspot
 
 
@@ -33,7 +32,9 @@ def csv_field(text: str) -> str:
 
 def main() -> None:
     port = sys.argv[1] if len(sys.argv) > 1 else PORT
-    ssid = input(f"Wi-Fi name [{DEFAULT_SSID}]: ").strip() or DEFAULT_SSID
+    ssid = input("Wi-Fi name (the laptop's Mobile hotspot): ").strip()
+    if not ssid:
+        raise SystemExit("A Wi-Fi name is needed. Nothing was changed.")
     password = getpass.getpass("Wi-Fi password (not shown): ")
     if not 8 <= len(password) <= 63:
         raise SystemExit("A WPA2 password is 8 to 63 characters. Nothing was changed.")
