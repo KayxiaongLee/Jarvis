@@ -191,6 +191,14 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - **Tests:** `bench/test_camera_link.py` (pretend XIAO, no models), `bench/test_look.py` (real model, saved photo: 22 phrase checks and 6 conversation scenarios, all pass), and `bench/snap_xiao.py` (real photos from the XIAO). Kaylum's live test on 6 Dec worked as expected. Photos from the tests go to `bench/snaps/`, which is ignored by git.
   - **Chinese switched off again** at Kaylum's request (config.yaml: hearing, voice and the "你好巴迪" wake phrase).
   - **Not done:** always-on face tracking and object detection (XIAO firmware only sends photos on request); the photos are dim and slightly green.
+- **6 Dec 2026: Renamed to Jarvis, and the renamed firmware tested live.**
+  - **Rename:** the package is `jarvis/`, the laptop wake word is "Hey Jarvis" (36 of 36 synthetic clips heard, 0 false wake-ups on 42 sentences), and the board is `jarvis-xiao-s3-sense`.
+  - **Firmware:** rebuilt and flashed; the XIAO checked in as `jarvis-xiao-s3-sense/2.6.0`.
+  - **Live test through the XIAO:** "Jarvis" woke it; seven exchanges with follow-ups, including a camera look ("Can you see me right now?"). First sound 5–9 s after speaking. Mic levels -6 to -14 dB when speaking normally.
+  - **Seen, not yet fixed:**
+    - The camera look took about 34 s instead of the 11–13 s measured earlier (the model spent 32 s reading a 242-token prompt with the photo).
+    - Start-up took 105 s, against 20–35 s before; the model's first read took 84 s, probably because it was loading from disk after the firmware build.
+  - **Not yet tested live:** "Hey Jarvis" through the laptop's own microphone.
 
 ## The short version
 

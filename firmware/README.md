@@ -111,6 +111,9 @@ If the XIAO sees a network but "could not connect", **check its antenna is click
 - **6 Dec 2026 ("Jarvis", laptop hotspot):** four exchanges in a row (gold price, a misheard
   "solver" that Jarvis checked and queried, silver price, a silver fact). No stalls. First sound
   about 9–10 s after speaking, which includes the 2 s wait to be sure you've finished.
+- **6 Dec 2026 (after the rename, board `jarvis-xiao-s3-sense`):** worked; seven exchanges with
+  follow-ups and a camera look. First sound 5–9 s after speaking. The camera look was slow (about
+  34 s), which is still to be looked into.
 - The screen shows XiaoZhi's emoji faces for now, not Jarvis's own eyes.
 
 `bench/fake_xiao.py` pretends to be the XIAO, to test the bridge without hardware.
