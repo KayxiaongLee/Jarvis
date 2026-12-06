@@ -50,9 +50,10 @@
 #define DISPLAY_RGB_ORDER    LCD_RGB_ELEMENT_ORDER_BGR
 
 // ---- Camera on the Sense expansion board (OV2640/OV3660) ----
-// 0 = don't start the camera. Its 20 MHz clock (XCLK) runs all the time once started and may
-// interfere with the XIAO's Wi-Fi (being tested: 25-33% ping loss to the phone hotspot).
-#define CAMERA_ENABLED 0
+// 0 = don't start the camera. Its 20 MHz clock (XCLK) runs all the time once started. It was
+// switched off while chasing Wi-Fi drop-outs; the real cause was the phone hotspot (6 Dec 2026),
+// so it is back on. Check ping loss and heat after flashing.
+#define CAMERA_ENABLED 1
 // From Espressif's CAMERA_MODEL_XIAO_ESP32S3 pin map (arduino-esp32 camera_pins.h).
 #define CAMERA_PIN_D0    GPIO_NUM_15
 #define CAMERA_PIN_D1    GPIO_NUM_17
@@ -71,5 +72,8 @@
 #define CAMERA_PIN_PWDN  GPIO_NUM_NC
 #define CAMERA_PIN_RESET GPIO_NUM_NC
 #define XCLK_FREQ_HZ     20000000
+// Turn photos the right way up: both true = rotated 180 degrees.
+#define CAMERA_HMIRROR   true
+#define CAMERA_VFLIP     true
 
 #endif // _BOARD_CONFIG_H_

@@ -111,6 +111,10 @@ private:
         config.fb_location = CAMERA_FB_IN_PSRAM;
         config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
         camera_ = new Esp32Camera(config);
+        // The sensor sits upside down on the Sense board (photos come out rotated 180 degrees,
+        // seen 6 Dec 2026), and a 180 degree turn is a mirror plus a flip.
+        camera_->SetHMirror(CAMERA_HMIRROR);
+        camera_->SetVFlip(CAMERA_VFLIP);
     }
 
     void InitializeButtons() {

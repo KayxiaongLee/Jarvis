@@ -94,8 +94,9 @@ If the XIAO sees a network but "could not connect", **check its antenna is click
   tries, even with the microphone boosted 10x and the threshold halved.
 - **The microphone needs boosting:** without it, Kaylum's voice reached the XIAO at -29 dB
   (loud parts). The board boosts it 10x (`AUDIO_MIC_GAIN`), giving about -18 to -24 dB.
-- **Wi-Fi is kept fully awake** (no power saving) and **the camera is not started yet**
-  (`CAMERA_ENABLED 0`). Both were tried while chasing the drop-outs; the real cause was the
+- **Wi-Fi is kept fully awake** (no power saving). **The camera is on** (`CAMERA_ENABLED 1`,
+  with the image turned 180 degrees: the sensor sits upside down on the Sense board). Both were
+  switched off while chasing the drop-outs, and the camera came back on 6 Dec; the real cause was the
   phone hotspot.
 - **Flash layout:** Buddy has its own 8 MB layout (`partitions-buddy-8m.csv`): one 3.5 MB app
   slot plus 4.4 MB of assets. It was needed for the custom wake-word model, and kept for room.

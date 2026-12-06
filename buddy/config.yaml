@@ -17,9 +17,9 @@ llm:
 stt:
   model: nemo-parakeet-tdt-0.6b-v3
   quantization: int8
-  # Chinese: on (switched off 5-6 Dec 2026, back on at Kaylum's request). To switch it off, set
-  # chinese: false here and under tts, and remove "你好巴迪" from wake: phrases.
-  chinese: true            # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
+  # Chinese: off (switched off 5 Dec 2026, on 6 Dec at Kaylum's request, off again 6 Dec). To switch it on, set
+  # chinese: true here and under tts, and add "你好巴迪" back to wake: phrases.
+  chinese: false           # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
   sensevoice_dir: models/sensevoice/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09
 
 tts:
@@ -29,7 +29,7 @@ tts:
   voice: af_heart
   speed: 1.0               # Above 1.0 talks faster (and needs a little less CPU).
   piper_model: models/piper/en_US-lessac-medium.onnx
-  chinese: true            # Speak Chinese replies with Kokoro's Chinese model.
+  chinese: false           # Speak Chinese replies with Kokoro's Chinese model (off again, 6 Dec 2026).
   zh_model: models/kokoro-zh/kokoro-v1.1-zh.fp16.onnx   # Not the int8 one: 10x slower here.
   zh_voices: models/kokoro-zh/voices-v1.1-zh.bin
   zh_config: models/kokoro-zh/config.json
@@ -50,7 +50,7 @@ face:
 
 wake:
   enabled: true            # Listen for the wake word all the time (push-to-talk still works).
-  phrases: ["hey buddy", "你好巴迪"]   # The laptop's wake words (the XIAO uses "Jarvis").
+  phrases: ["hey buddy"]   # The laptop's wake word (the XIAO uses "Jarvis"). Chinese off; was ["hey buddy", "你好巴迪"].
   variants:                # Other ways people say it (heard 38 of 40 test clips, up from 35).
     hey buddy: ["HH EY1 B AH1 T IY0", "HH EY0 B AH1 D IY0", "HH EY1 B AH0 D IY0", "HH EY1 B AA1 D IY0"]
   threshold: 0.25          # Lower = wakes more easily (and by mistake more often).
@@ -86,6 +86,10 @@ tools:
   home_city: ""            # Used for weather when you don't name a place, e.g. "London".
   search_results: 3        # Fewer, shorter results = Buddy answers sooner.
   page_chars: 1500         # How much of a web page Buddy reads.
+
+camera:                    # The XIAO's eye (only with --xiao)
+  look_width: 320          # Photos are shrunk to this many pixels wide before the model reads them.
+                           # Reading time is about 5 s at 320, 8 s at 448, 16 s at the full 640.
 
 bridge:                    # Talking through the XIAO: uv run python -m buddy --xiao
   port: 8765               # The XIAO connects to this laptop on this port.

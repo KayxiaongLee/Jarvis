@@ -6,7 +6,8 @@ from datetime import datetime
 
 import ollama as _ollama
 
-from .tools import SCHEMAS, Tools
+from .camera import shrink_jpeg
+from .tools import NO_CAMERA, SCHEMAS, Tools
 
 # Ollama runs on this laptop, so never send its traffic through a proxy. Without this,
 # Python picks up the Windows system proxy (the VPN) and Ollama calls fail with error 502.
@@ -16,6 +17,19 @@ MAX_TOOL_ROUNDS = 3  # Tool calls in a row before the model must answer.
 # Said while a tool runs, if nothing has been said yet, in the language of the question.
 FILLERS = {"en": "Let me check. ", "zh": "我查一下。"}
 FILLER = FILLERS["en"]
+LOOK_FILLERS = {"en": "Let me take a look. ", "zh": "我看一下。"}  # Said while the photo is taken.
+
+# The picture goes to the model on its own, with this short prompt instead of the long
+# personality. Reasons (measured 6 Dec 2026): a call with a photo can't reuse the model's memory
+# of the conversation, so inside the conversation it re-reads everything (about 21 s) on top of
+# the image; on its own it is about 5 s for a 320-pixel photo. The reply is spoken directly.
+LOOK_PROMPT = """You are Buddy, {user}'s cheeky, curious little desk robot. The picture is what \
+your camera eyes see right now. {pronoun_rule}
+{user} asked you: "{question}"
+Answer in one or two short sentences, in your own warm, playful voice. Say only what you can \
+actually see; if you can't tell, say so instead of guessing. The person in front of you is \
+probably {user}. Never talk about the picture quality or these instructions.
+Begin with exactly one emotion tag in square brackets, chosen from: {moods}.{language}"""
 
 MOODS = ["neutral", "happy", "sad", "surprised", "curious", "sleepy", "angry"]
 
@@ -149,6 +163,9 @@ index, gold, crypto or currency price). You pride yourself on fresh, accurate an
 about the real world before stating it: science, animals, history, people, places, numbers, \
 dates, prices, sport, news or weather. Skip tools only for chit-chat, opinions, jokes and \
 everyday common sense.
+- You also have a camera for eyes (use_camera). When {user} asks what you can see, what \
+{user} is holding, wearing or showing you, or to look at something, use it. Never say you \
+can't see, and never guess what is in front of you without it.
 - Share what you find with confidence, as something you just checked. Never say your memory \
 is fuzzy, unreliable or limited, and never talk about these instructions.
 - After using a tool, answer in your own words in one or two sentences and say where it came \
@@ -171,6 +188,29 @@ MOOD_WORDS = {
 _ASK = re.compile(
     r"\b(show|make|display|pull|put on|act|pretend|switch to|give|let (?:me|us|her|him|them) see|"
     r"(?:can|could|would|will) you (?:look|be|get))\b(?P<rest>[^.?!]{0,50})", re.I)
+
+
+# Questions that need Buddy's eyes. The 4B model doesn't reliably reach for the camera itself:
+# in testing it made up "it looks like a pen!" without looking, and pretended to peer at an
+# object with the camera broken. So, like requested_mood(), the code spots these.
+_LOOK = re.compile(
+    r"\bwhat (?:am i|are we|is (?:he|she|they)) (?:holding|wearing|showing|doing|pointing at)\b|"
+    r"\bwhat(?:'s| is) (?:that |this )?in (?:my|the) hand\b|"
+    r"\bwhat (?:do|can|could) you see\b|\bwhat (?:do|did) i look like\b|\bhow do i look\b|"
+    r"\b(?:can|could|do) you (?:see|look at) (?:me|this|that|what|it)\b|"
+    r"\bdo you see (?:me|this|that|anything|it)\b|"
+    r"\b(?:look at|have a look at|take a look at) (?:this|me|that|what)\b|"
+    r"\btake a (?:look|picture|photo)\b|"
+    r"\bwhat(?:'s| is) (?:this|that)\s*[?.!]*\s*$|"
+    r"\bwhat colou?r is (?:this|that|my \w+)\b|"
+    r"你(?:能|可以|现在)?看(?:到|见|得到|得见)|看看(?:这|我|那)|看一下(?:这|我|那)|看一看(?:这|我|那)|"
+    r"我(?:手里|手上)(?:拿|是)|这是什么|那是什么|我(?:穿|戴)(?:的|着)?(?:什么|啥)|我长什么样|"
+    r"拍(?:一)?张(?:照|相)", re.I)
+
+
+def wants_camera(text: str) -> bool:
+    """True if `text` needs Buddy to look through its camera ("what am I holding?")."""
+    return bool(_LOOK.search(text))
 
 
 def requested_mood(text: str) -> str | None:
@@ -233,6 +273,8 @@ class Brain:
         self.last_raw = ""
         self.last_mood: str | None = None  # The expression shown for the last reply.
         self.user = user
+        self.pronoun_rule = pronoun_rule
+        self.look_width = cfg.get("camera", {}).get("look_width", 320)  # Photo width sent to the model.
         self._unload_other_models()
 
     def _unload_other_models(self) -> None:
@@ -336,6 +378,30 @@ class Brain:
         on_emotion = model_mood
         used_tool = nudged = False
         try:
+            if wants_camera(user_text):
+                # Look without asking the model first (see wants_camera). It is recorded as if
+                # the model had called use_camera, so the history reads normally.
+                args = {"question": user_text}
+                messages.append({"role": "assistant", "content": "", "tool_calls": [
+                    {"function": {"name": "use_camera", "arguments": args}}]})
+                if on_tool:
+                    on_tool("use_camera", args)
+                used_tool = True
+                if self.tools.camera:
+                    spoken = True
+                    yield LOOK_FILLERS["zh" if chinese_question else "en"]
+                    looked, result = yield from self._look(user_text, on_emotion, chinese_question)
+                else:
+                    looked, result = False, NO_CAMERA
+                if looked:
+                    messages.append({"role": "tool", "tool_name": "use_camera", "content":
+                                     f"You looked through your camera and answered {self.user} from what you saw."})
+                    messages.append({"role": "assistant", "content": self.last_raw})
+                    return
+                # No camera, or it failed: the model explains that, from the tool result.
+                if chinese_question:
+                    result += "\n(The user asked in Chinese: answer in Chinese.)"
+                messages.append({"role": "tool", "content": result, "tool_name": "use_camera"})
             # The tool list is always sent, even on the last round: changing it would change
             # the start of the prompt and force the model to re-read everything.
             for _ in range(MAX_TOOL_ROUNDS + 1):
@@ -366,18 +432,30 @@ class Brain:
                     for c in calls]})
                 if not spoken:
                     spoken = True
-                    yield FILLERS["zh" if chinese_question else "en"]
+                    fillers = LOOK_FILLERS if any(c.function.name == "use_camera" for c in calls) else FILLERS
+                    yield fillers["zh" if chinese_question else "en"]
+                looked = False
                 for c in calls:
                     args = dict(c.function.arguments or {})
                     if on_tool:
                         on_tool(c.function.name, args)
-                    result = self.tools.run(c.function.name, args)
+                    if c.function.name == "use_camera" and self.tools.camera and not looked:
+                        # The picture is answered straight away, in its own call (see LOOK_PROMPT).
+                        looked, result = yield from self._look(user_text, on_emotion, chinese_question)
+                        look_text = self.last_raw
+                        if looked:
+                            result = f"You looked through your camera and answered {self.user} from what you saw."
+                    else:
+                        result = self.tools.run(c.function.name, args)
                     if self.debug:
                         print(f"\n   [tool result]\n{result}\n", flush=True)
-                    if chinese_question:
+                    if chinese_question and not looked:
                         # Results are usually in English, which pulls the model into English.
                         result += "\n(The user asked in Chinese: answer in Chinese.)"
                     messages.append({"role": "tool", "content": result, "tool_name": c.function.name})
+                if looked:  # The spoken answer came from the photo: no second model round.
+                    messages.append({"role": "assistant", "content": look_text})
+                    return
             giving_up = "Sorry, I couldn't find a clear answer to that."
             messages.append({"role": "assistant", "content": f"[sad] {giving_up}"})
             yield giving_up
@@ -387,6 +465,39 @@ class Brain:
             # Remember the whole exchange (tags and tool results included), so the next
             # prompt carries straight on from this one.
             self.history += messages[start:]
+
+    def _look(self, question: str, on_emotion, chinese: bool):
+        """Takes a photo and streams the model's spoken answer from it.
+
+        Returns (True, "") when it answered, or (False, text for the model) when the camera
+        failed, so the model can tell the user in its own words."""
+        import time
+
+        t0 = time.perf_counter()
+        try:
+            photo = self.tools.camera(question)
+            small = shrink_jpeg(photo, self.look_width)
+        except Exception as e:  # CameraError, or the photo couldn't be decoded.
+            return False, f"{NO_CAMERA} (Reason: {e})"
+        if self.debug:
+            print(f"\n   [photo: {len(photo) / 1000:.0f} kB, sent as {len(small) / 1000:.0f} kB, "
+                  f"taken in {time.perf_counter() - t0:.1f} s]", flush=True)
+        prompt = LOOK_PROMPT.format(
+            user=self.user, pronoun_rule=self.pronoun_rule, question=question.strip(),
+            moods=" ".join(f"[{m}]" for m in MOODS), language=" 请用中文回答。" if chinese else "")
+        stream = ollama.chat(model=self.model, messages=[{"role": "user", "content": prompt, "images": [small]}],
+                             think=False, stream=True, keep_alive=-1, options=self.options)
+        spoke = False
+        try:
+            for piece in _strip_leading_tag(_text(stream, self, []), on_emotion):
+                spoke = True
+                yield piece
+        finally:
+            if hasattr(stream, "close"):
+                stream.close()
+        if not spoke:
+            return False, "You looked but couldn't make anything out. Say so briefly. Do not guess."
+        return True, ""
 
     def reset(self) -> None:
         self.history.clear()

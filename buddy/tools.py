@@ -42,6 +42,13 @@ SCHEMAS = [
             "place": {"type": "string", "description": "City or country IN ENGLISH, even if the user "
                       "asked in Chinese (东京 -> Tokyo), e.g. London, New York, America, Japan"}}}}},
     {"type": "function", "function": {
+        "name": "use_camera",
+        "description": "Look through your camera (your eyes) to see what is in front of you right now. "
+                       "Use it when asked what you can see, what someone is holding, wearing or showing you, "
+                       "or to look at something. Not for facts about the world: that is web_search.",
+        "parameters": {"type": "object", "required": [], "properties": {
+            "question": {"type": "string", "description": "What to find out from the picture"}}}}},
+    {"type": "function", "function": {
         "name": "get_price",
         "description": "Live price of a stock, market index, commodity, cryptocurrency or exchange rate. "
                        "Use this for any price question instead of web_search.",
@@ -50,6 +57,9 @@ SCHEMAS = [
                        "Yahoo Finance ticker (AAPL, NVDA, TSLA, 0700.HK, 600519.SS) or a common name: "
                        "nasdaq, nasdaq 100, s&p 500, dow, gold, silver, oil, bitcoin, ethereum, usd/cny"}}}}},
 ]
+
+NO_CAMERA = ("Your camera isn't available right now. Tell the user, in your own words, that you "
+             "can't see at the moment. Do not guess what is in front of you.")
 
 # Everyday names for prices -> Yahoo Finance tickers. Yahoo's own name search is
 # unreachable from this connection, so common ones are listed here.
@@ -102,6 +112,9 @@ class Tools:
         self.page_chars = t.get("page_chars", 1500)
         # Web requests use the system proxy (the VPN) like a browser would.
         self.pages: dict[str, str] = {}  # Page number -> web address, from the last searches.
+        # Takes a photo and returns the JPEG; raises CameraError if it can't. The XIAO bridge
+        # plugs this in (bridge.snapshot). None on the laptop alone: no camera there.
+        self.camera = None
         self.http = httpx.Client(timeout=12, follow_redirects=True,
                                  headers={"User-Agent": "Mozilla/5.0 (desk-buddy)"})
 
@@ -119,6 +132,10 @@ class Tools:
                 return self.get_price(**args)
             if name == "get_time":
                 return self.get_time(**args)
+            if name == "use_camera":
+                # Brain.reply handles a working camera itself (the picture goes straight to the
+                # model). Reaching here means there was no camera or it failed.
+                return NO_CAMERA
             return f"There is no tool called {name}."
         except Exception as e:
             return f"The {name} tool failed: {type(e).__name__}: {str(e)[:150]}"

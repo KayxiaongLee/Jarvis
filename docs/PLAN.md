@@ -180,6 +180,15 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - **Buddy now does a lookup when it says it will:** a reply saying "I'm checking" without a lookup gets one more round, told to use its tools.
   - **Live test, 6 Dec:** four exchanges with follow-ups and price lookups, no stalls; first sound about 9–10 s after speaking.
   - **Still to do in Phase 5:** the camera ("what am I holding?"), and Buddy's own eyes instead of the emoji faces (possibly Phase 7).
+- **6 Dec 2026: Buddy can see: "what am I holding?"** ([buddy/camera.py](../buddy/camera.py), `use_camera` in [buddy/tools.py](../buddy/tools.py) and [buddy/llm.py](../buddy/llm.py)).
+  - **Camera on:** `CAMERA_ENABLED 1` and reflashed. Wi-Fi stayed at 60/60 pings. The sensor sits upside down on the Sense board, so the firmware turns the image 180 degrees.
+  - **How a photo gets here:** when the XIAO connects, the bridge tells it an upload address (an MCP `initialize` with a vision URL). To look, the bridge sends `self.camera.take_photo`; the XIAO POSTs a JPEG and waits for the HTTP answer, so the laptop answers at once and does the slow thinking afterwards. A photo takes 1–2 s. The XIAO is only connected during a conversation (after "Jarvis"), so Buddy can only look then.
+  - **Speed (measured):** the model reads an image at about 50 ms per image token: 5 s at 320 px wide, 8 s at 448, 16 s at the full 640, with good descriptions even when small. A call with a photo can't reuse the model's memory of the conversation, so inside the conversation it re-reads everything (about 21 s) on top of the image.
+  - **Design:** the photo is shrunk to 320 px and sent to Qwen on its own with a short personality prompt, and the answer is spoken directly. A look takes about 11–13 s, with "Let me take a look." said straight away. Cost: the first normal question after a look takes about 35 s to its first word, because the conversation has to be re-read. A second vision model wasn't an option (2B not installed, 1 GB of RAM free). Untried fix: `OLLAMA_NUM_PARALLEL=2`.
+  - **Found:** the 4B model doesn't reliably choose to use the camera: it once made up "it looks like a pen!" without looking. So, like `requested_mood()`, code spots look requests (`wants_camera`) and takes the photo itself. A broken or missing camera gets an honest "I can't see".
+  - **Tests:** `bench/test_camera_link.py` (pretend XIAO, no models), `bench/test_look.py` (real model, saved photo: 22 phrase checks and 6 conversation scenarios, all pass), and `bench/snap_xiao.py` (real photos from the XIAO). Kaylum's live test on 6 Dec worked as expected. Photos from the tests go to `bench/snaps/`, which is ignored by git.
+  - **Chinese switched off again** at Kaylum's request (config.yaml: hearing, voice and the "你好巴迪" wake phrase).
+  - **Not done:** always-on face tracking and object detection (XIAO firmware only sends photos on request); the photos are dim and slightly green.
 
 ## The short version
 

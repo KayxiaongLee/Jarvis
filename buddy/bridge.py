@@ -24,6 +24,8 @@ import uuid
 
 import numpy as np
 
+from .camera import CameraError, CameraLink
+
 RATE = 16000
 BLOCK = 1600  # 0.1 s, the listener's block size
 
@@ -160,6 +162,10 @@ class Bridge:
         self.follow_up_s = h["follow_up_s"]
         self.loop: asyncio.AbstractEventLoop | None = None
         self.ws = None
+        self.session = ""  # Id of the current XIAO connection (used in its MCP messages).
+        self.vision_url = ""  # Where the XIAO uploads photos (set when it connects).
+        self.camera = CameraLink()
+        buddy.brain.tools.camera = self.snapshot  # Gives Buddy's use_camera tool its eye.
         self.replied = False  # The next "listen start" is a follow-up after a reply.
         self.listener = Listener(cfg, None, self._on_listening, self._on_audio, self._on_cancel,
                                  transcribe=buddy.ears.transcribe, mic=False)
@@ -245,6 +251,10 @@ class Bridge:
         opus = OpusIn()
         pending = np.zeros(0, np.float32)
         session = uuid.uuid4().hex[:8]
+        self.session = session
+        # The XIAO uploads photos to the address it just reached us on.
+        sock = request.transport.get_extra_info("sockname") if request.transport else None
+        self.vision_url = f"http://{sock[0] if sock else self.host}:{self.port}/xiaozhi/vision"
         print(f"\n   [XIAO connected from {request.remote}]", flush=True)
         try:
             async for msg in ws:
@@ -269,6 +279,10 @@ class Bridge:
                 "type": "hello", "transport": "websocket", "session_id": session,
                 "audio_params": {"format": "opus", "sample_rate": 24000, "channels": 1,
                                  "frame_duration": 60}}))
+            # Tell the XIAO where to send photos (it remembers this for the connection).
+            await ws.send_str(json.dumps(self.camera.initialize_message(self.vision_url, session)))
+        elif kind == "mcp":
+            self.camera.on_mcp(m.get("payload") or {})
         elif kind == "listen":
             state = m.get("state")
             if state == "detect":
@@ -288,10 +302,21 @@ class Bridge:
             if self.buddy.voice and self.buddy.voice.speaking:
                 self.buddy.voice.stop()  # Pressed the button while Buddy was talking.
 
+    def snapshot(self, question: str = "What is in front of you?", timeout: float = 15.0) -> bytes:
+        """Ask the XIAO for a photo; returns the JPEG. Call from a worker thread (not the event
+        loop). Raises CameraError if no XIAO is connected or it can't take the photo."""
+        ws, loop = self.ws, self.loop
+        if ws is None or ws.closed or loop is None:
+            raise CameraError("the XIAO isn't connected (say \"Jarvis\" first)")
+        fut = asyncio.run_coroutine_threadsafe(
+            self.camera.take_photo(ws.send_str, self.session, question, timeout), loop)
+        return fut.result(timeout + 5)
+
     def run(self) -> None:
         from aiohttp import web
 
         app = web.Application()
+        app.router.add_post("/xiaozhi/vision", self.camera.upload)
         app.router.add_post("/xiaozhi/ota/", self.ota)
         app.router.add_post("/xiaozhi/ota/activate", self.ota_activate)
         app.router.add_get("/xiaozhi/ota/", self.health)
