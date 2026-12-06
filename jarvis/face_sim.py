@@ -1,7 +1,7 @@
-"""A window on the laptop that shows Buddy's face, standing in for the round display.
+"""A window on the laptop that shows Jarvis's face, standing in for the round display.
 
-States (what Buddy is doing): idle, listening, thinking, speaking.
-Moods (how Buddy feels, from the model's emotion tag): neutral, happy, sad,
+States (what Jarvis is doing): idle, listening, thinking, speaking.
+Moods (how Jarvis feels, from the model's emotion tag): neutral, happy, sad,
 surprised, curious, sleepy, angry. The mood fades back to neutral after a while.
 
 set_state() and set_mood() are safe to call from any thread.
@@ -27,7 +27,7 @@ class Face:
         self._mood_since = 0.0
         self._on_close = on_close
         self.root = tk.Tk()
-        self.root.title("Buddy")
+        self.root.title("Jarvis")
         self.root.configure(bg=BG)
         self.root.resizable(False, False)
         self.root.attributes("-topmost", True)

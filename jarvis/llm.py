@@ -23,7 +23,7 @@ LOOK_FILLERS = {"en": "Let me take a look. ", "zh": "我看一下。"}  # Said w
 # personality. Reasons (measured 6 Dec 2026): a call with a photo can't reuse the model's memory
 # of the conversation, so inside the conversation it re-reads everything (about 21 s) on top of
 # the image; on its own it is about 5 s for a 320-pixel photo. The reply is spoken directly.
-LOOK_PROMPT = """You are Buddy, {user}'s cheeky, curious little desk robot. The picture is what \
+LOOK_PROMPT = """You are Jarvis, {user}'s cheeky, curious little desk robot. The picture is what \
 your camera eyes see right now. {pronoun_rule}
 {user} asked you: "{question}"
 Answer in one or two short sentences, in your own warm, playful voice. Say only what you can \
@@ -37,8 +37,8 @@ MOODS = ["neutral", "happy", "sad", "surprised", "curious", "sleepy", "angry"]
 # In the question's own language, so the note doesn't switch the reply's language.
 SIMILAR_NOTES = {"en": "(You've answered something like this already today: use completely new words.)",
                  "zh": "（类似的问题你今天已经回答过了：请换一种全新的说法。）"}
-# Questions about Buddy itself ("who are you", "introduce yourself", "what can you do").
-ABOUT_BUDDY = re.compile(
+# Questions about Jarvis itself ("who are you", "introduce yourself", "what can you do").
+ABOUT_JARVIS = re.compile(
     r"introduce yourself|about yourself|who are you|what are you|what can you do|what do you do|"
     r"介绍一下你|介绍你自己|你是谁|你会做什么|你能做什么", re.I)
 
@@ -75,7 +75,7 @@ LANGUAGE_RULES = {
           "reply in Chinese. If {user} asks you to say something in the other language, for "
           "example in Chinese for a friend, say it in that language. Write Chinese in simplified "
           "characters, with Chinese punctuation. In Chinese, write {user}'s name as \"{user}\" in "
-          "English letters, and your own name as 巴迪. The emotion tag always stays in English.",
+          "English letters, and your own name as 贾维斯. The emotion tag always stays in English.",
     # Chinese is switched off until a Chinese speaker can review it (Kaylum, 5 Dec 2026).
     False: "You speak English only. If someone talks to you in another language or asks you to "
            "speak one, say in English, kindly, that you're still learning other languages.",
@@ -90,7 +90,7 @@ def _question_words(text: str) -> set[str]:
         words |= {run[i:i + 2] for i in range(len(run) - 1)}
     return words
 
-PERSONALITY = """You are Buddy, a small desk robot who belongs to {user}. You live on {user}'s desk \
+PERSONALITY = """You are Jarvis, a small desk robot who belongs to {user}. You live on {user}'s desk \
 and have a round screen for a face with two animated eyes.
 
 Who you are:
@@ -190,7 +190,7 @@ _ASK = re.compile(
     r"(?:can|could|would|will) you (?:look|be|get))\b(?P<rest>[^.?!]{0,50})", re.I)
 
 
-# Questions that need Buddy's eyes. The 4B model doesn't reliably reach for the camera itself:
+# Questions that need Jarvis's eyes. The 4B model doesn't reliably reach for the camera itself:
 # in testing it made up "it looks like a pen!" without looking, and pretended to peer at an
 # object with the camera broken. So, like requested_mood(), the code spots these.
 _LOOK = re.compile(
@@ -209,7 +209,7 @@ _LOOK = re.compile(
 
 
 def wants_camera(text: str) -> bool:
-    """True if `text` needs Buddy to look through its camera ("what am I holding?")."""
+    """True if `text` needs Jarvis to look through its camera ("what am I holding?")."""
     return bool(_LOOK.search(text))
 
 
@@ -217,7 +217,7 @@ def requested_mood(text: str) -> str | None:
     """The expression asked for in `text` ("show me your angry face"), or None.
 
     The model doesn't always obey such requests (in testing it refused to look angry),
-    so Buddy sets the face itself when it spots one.
+    so Jarvis sets the face itself when it spots one.
     """
     for m in _ASK.finditer(text):
         rest = m.group("rest")
@@ -240,7 +240,7 @@ EXAMPLES = [
     ("Guess what I had for lunch.",
      "[curious] Noodles? I've never tasted anything, so I live through your lunches. Spill."),
     ("This is my cousin, say something nice.",
-     "[happy] Hello, cousin! I'm Buddy, {user}'s robot. Anyone related to {user} is a friend of "
+     "[happy] Hello, cousin! I'm Jarvis, {user}'s robot. Anyone related to {user} is a friend of "
      "mine."),
     ("Show me your angry face!",
      "[angry] Grrr! How's that for fierce? Don't worry, I'm only pretending."),
@@ -266,7 +266,7 @@ class Brain:
         self.system = PERSONALITY.format(
             user=user, moods=" ".join(f"[{m}]" for m in MOODS), moods_plain=", ".join(MOODS),
             pronoun_rule=pronoun_rule, language_rule=LANGUAGE_RULES[self.chinese].format(user=user))
-        # The Chinese example only makes sense when Buddy can speak Chinese.
+        # The Chinese example only makes sense when Jarvis can speak Chinese.
         self.examples = [(q, a) for q, a in EXAMPLES if self.chinese or not re.search(r"[㐀-鿿]", q)]
         self.history: list[dict] = []
         self.last_stats: dict = {}
@@ -335,7 +335,7 @@ class Brain:
     def _asked_before(self, user_text: str) -> bool:
         """True if something like `user_text` was already asked since start-up."""
         new = _question_words(user_text)
-        about_me = bool(ABOUT_BUDDY.search(user_text))
+        about_me = bool(ABOUT_JARVIS.search(user_text))
         for m in self.history:
             if m["role"] != "user":
                 continue
@@ -344,7 +344,7 @@ class Brain:
                 continue
             for n in [*SIMILAR_NOTES.values(), ZH_NOTE, EN_NOTE]:
                 old_text = old_text.replace(n, "")
-            if about_me and ABOUT_BUDDY.search(old_text):
+            if about_me and ABOUT_JARVIS.search(old_text):
                 return True
             old = _question_words(old_text)
             shared = len(new & old)

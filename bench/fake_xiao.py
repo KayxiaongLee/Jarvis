@@ -1,6 +1,6 @@
 """Pretend to be the XIAO, to test the bridge without hardware.
 
-    (in one terminal)  uv run python -m buddy --xiao --no-face
+    (in one terminal)  uv run python -m jarvis --xiao --no-face
     (in another)       uv run python bench/fake_xiao.py [--host 192.168.x.y]
 
 Does what XiaoZhi 2.6.0 does: asks the setup address (OTA) where to connect, opens the
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy import config  # noqa: E402
+from jarvis import config  # noqa: E402
 
 RATE = 16000
 FRAME = RATE * 60 // 1000  # 960 samples
@@ -30,7 +30,7 @@ FRAME = RATE * 60 // 1000  # 960 samples
 def speech(text: str) -> np.ndarray:
     from kokoro_onnx import Kokoro
 
-    from buddy.config import project_path
+    from jarvis.config import project_path
 
     cfg = config.load()
     k = Kokoro(project_path(cfg["tts"]["kokoro_model"]), project_path(cfg["tts"]["kokoro_voices"]))
@@ -66,7 +66,7 @@ async def main(host: str, port: int, question: str) -> None:
     async with aiohttp.ClientSession() as http:
         async with http.post(f"http://{host}:{port}/xiaozhi/ota/", json={
                 "application": {"version": "2.6.0"}, "board": {"ip": "fake"}},
-                headers={"User-Agent": "buddy-xiao-s3-sense/2.6.0"}) as r:
+                headers={"User-Agent": "jarvis-xiao-s3-sense/2.6.0"}) as r:
             ota = await r.json()
         log(f"setup answer: connect to {ota['websocket']['url']}")
         async with http.ws_connect(ota["websocket"]["url"]) as ws:
@@ -88,7 +88,7 @@ async def main(host: str, port: int, question: str) -> None:
 
             task = asyncio.create_task(reader())
             await asyncio.sleep(0.3)
-            await ws.send_str(json.dumps({"type": "listen", "state": "detect", "text": "Hey Buddy"}))
+            await ws.send_str(json.dumps({"type": "listen", "state": "detect", "text": "Hey Jarvis"}))
             await ws.send_str(json.dumps({"type": "listen", "state": "start", "mode": "auto"}))
             log(f"-> streaming {question!r} ({len(frames)} frames)")
             for f in frames:

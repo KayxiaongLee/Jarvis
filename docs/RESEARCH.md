@@ -1,5 +1,7 @@
 # What existing projects teach us
 
+> **Renamed on 6 Dec 2026:** this project was called *Desktop Buddy* until now and is called *Jarvis* from here on. This document is a dated record, so entries written before the rename still say "Buddy" (including the "Hey Buddy" wake word). File and folder paths have been updated to the new names.
+
 Research done 4 December 2026 by searching GitHub and reading the READMEs (and, for XiaoZhi, the protocol document) of about 20 projects. Star counts and dates are from that day. I read documentation, not source code, and ran none of these projects, so "it supports X" below means "its README says it supports X".
 
 ## The projects that matter most
@@ -62,7 +64,7 @@ Building XiaoZhi yourself needs Espressif's ESP-IDF version 6 toolchain, not the
 
 ## Optional extras worth knowing about
 
-- **Claude Desktop "Hardware Buddy" API** ([anthropics/claude-desktop-buddy](https://github.com/anthropics/claude-desktop-buddy), with an ESP-IDF SDK at [espressif/esp-desktop-buddy](https://github.com/espressif/esp-desktop-buddy)). Claude Desktop can talk over Bluetooth to a small device that shows Claude Code and Cowork activity and lets you approve or deny permission prompts with a button. Our buddy's ESP32 could do this as a side job in Phase 7.
+- **Claude Desktop "Hardware Buddy" API** ([anthropics/claude-jarvis](https://github.com/anthropics/claude-jarvis), with an ESP-IDF SDK at [espressif/esp-jarvis](https://github.com/espressif/esp-jarvis)). Claude Desktop can talk over Bluetooth to a small device that shows Claude Code and Cowork activity and lets you approve or deny permission prompts with a button. Our buddy's ESP32 could do this as a side job in Phase 7.
 - **Gemma 4 E4B can listen to audio directly**, skipping speech-to-text entirely. GLaDOS's default setup uses this. On your CPU it would probably be too slow, but it becomes interesting on a faster machine.
 - **Stack-chan** ([stack-chan/stack-chan](https://github.com/stack-chan/stack-chan)) and **Jarvis** publish 3D-printable cases. Jarvis's case is parametric (CadQuery), so it can be resized for our display. These are useful starting points for an enclosure.
 - **All-in-one boards** that XiaoZhi already supports, with a round or small screen, microphone, speaker and battery on one board: LILYGO T-Circle-S3, Espressif ESP-VoCat (360×360 round touch screen) and Waveshare ESP32-S3-Touch-AMOLED-1.8 (square). If you prefer no wiring for the body, one of these replaces the whole Phase 6 shopping list. The breadboard route is cheaper and uses parts you already have.

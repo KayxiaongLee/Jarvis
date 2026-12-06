@@ -1,14 +1,14 @@
 {
-    "type": "buddy-xiao-s3-sense",
+    "type": "jarvis-xiao-s3-sense",
     "target": "esp32s3",
     "builds": [
         {
-            "name": "buddy-xiao-s3-sense",
+            "name": "jarvis-xiao-s3-sense",
             "sdkconfig_append": [
-                "CONFIG_BOARD_TYPE_BUDDY_XIAO_S3_SENSE=y",
+                "CONFIG_BOARD_TYPE_JARVIS_XIAO_S3_SENSE=y",
                 "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
                 "CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y",
-                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/buddy-8m.csv\""
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/jarvis-8m.csv\""
             ]
         }
     ]

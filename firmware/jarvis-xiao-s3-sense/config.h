@@ -1,7 +1,7 @@
 #ifndef _BOARD_CONFIG_H_
 #define _BOARD_CONFIG_H_
 
-// Buddy's body: Seeed XIAO ESP32-S3 Sense + 1.28" GC9A01 round display (+ MAX98357A later).
+// Jarvis's body: Seeed XIAO ESP32-S3 Sense + 1.28" GC9A01 round display (+ MAX98357A later).
 // Pin plan: docs/PLAN.md ("Pin plan"). Display pins were proven by firmware/display_test.
 
 #include <driver/gpio.h>
@@ -13,7 +13,7 @@
 // Built-in PDM microphone on the Sense expansion board.
 #define AUDIO_MIC_PDM_CLK  GPIO_NUM_42
 #define AUDIO_MIC_PDM_DATA GPIO_NUM_41
-// The Sense mic is quiet: without a boost Kaylum's "Hey Buddy" peaked at 0.12 of full scale
+// The Sense mic is quiet: without a boost Kaylum's "Hey Buddy" (the old wake phrase) peaked at 0.12 of full scale
 // (loud parts -29 dB), too quiet for the on-device wake word. x6 gave -20 dB and still no
 // wake; x10 is about +20 dB.
 #define AUDIO_MIC_GAIN     10

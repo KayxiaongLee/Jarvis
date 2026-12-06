@@ -1,7 +1,6 @@
 """The speaking part: turns streamed text into speech, chunk by chunk.
 
-The first chunk is cut short (at the first comma, or after a few words) so the
-buddy starts talking as early as possible. After that it speaks sentence by
+The first chunk is cut short (at the first comma, or after a few words) so Jarvis starts talking as early as possible. After that it speaks sentence by
 sentence. Making audio and playing it happen on separate threads, so the next
 chunk is being made while the current one plays.
 """

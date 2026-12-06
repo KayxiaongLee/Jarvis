@@ -668,7 +668,7 @@ wheels = [
 ]
 
 [[package]]
-name = "desktop-buddy"
+name = "jarvis"
 version = "0.1.0"
 source = { virtual = "." }
 default-groups = ["bench"]

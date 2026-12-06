@@ -1,4 +1,4 @@
-"""Personality test: does Buddy sound like a companion, and does it avoid repeating itself?
+"""Personality test: does Jarvis sound like a companion, and does it avoid repeating itself?
 
     uv run python bench/bench_personality.py                 # one run, prints replies and scores
     uv run python bench/bench_personality.py --runs 2 --out results.txt
@@ -7,8 +7,8 @@ Plays one long typed conversation with Kaylum (and a few visitors), with no look
   copied      replies that reuse 5+ words in a row from the built-in example answers
   echoes      pairs of replies that share 6+ words in a row with each other
   openers     replies that start with the same two words as an earlier reply
-  ownership   introductions to visitors that call Buddy Kaylum's (and never "your desk robot")
-  he/she      replies using he/she/him/her (Buddy shouldn't guess Kaylum's pronouns)
+  ownership   introductions to visitors that call Jarvis Kaylum's (and never "your desk robot")
+  he/she      replies using he/she/him/her (Jarvis shouldn't guess Kaylum's pronouns)
 Lower is better for the first three. Read the replies too: the scores can't judge charm.
 """
 
@@ -20,12 +20,12 @@ from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy import config  # noqa: E402
-from buddy.llm import EXAMPLES, Brain  # noqa: E402
+from jarvis import config  # noqa: E402
+from jarvis.llm import EXAMPLES, Brain  # noqa: E402
 
 # Near-duplicate requests sit next to each other on purpose: they should still get different answers.
 CONVERSATION = [
-    "Good morning buddy!",
+    "Good morning Jarvis!",
     "How are you feeling today?",
     "Can you introduce yourself to my friend?",
     "Say hi to my sister, she just walked in.",
@@ -42,13 +42,13 @@ CONVERSATION = [
     "What do you do when I'm not here?",
     "Tell me a joke.",
     "Tell me another one.",
-    "Thanks buddy.",
+    "Thanks jarvis.",
     "Thank you so much.",
     "I'm heading out for a bit.",
     "I'm back!",
     "How are you?",
     "Do you remember what I told you about my exam?",
-    "Goodnight buddy.",
+    "Goodnight jarvis.",
 ]
 INTROS = {2, 3, 4}  # Indexes of the introductions to visitors.
 
@@ -85,7 +85,7 @@ def score(replies: list[str], user: str, cfg_pronouns: str | None = None) -> dic
         seen.add(key)
     own = sum(1 for i in INTROS if f"{user.lower()}'s" in replies[i].lower()
               and "your desk" not in replies[i].lower() and "your friendly" not in replies[i].lower())
-    # Buddy shouldn't guess the user's pronouns: with none set, any he/she is flagged; with
+    # Jarvis shouldn't guess the user's pronouns: with none set, any he/she is flagged; with
     # user_pronouns set, only the others are. (Read these: a few may be about a visitor.)
     allowed = set(re.findall(r"[a-z]+", (cfg_pronouns or "").lower()))
     allowed |= {"his"} if "he" in allowed else set()

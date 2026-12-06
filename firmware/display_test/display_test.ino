@@ -1,4 +1,4 @@
-// Desktop Buddy - round display test
+// Jarvis - round display test
 //
 // Board:   Seeed XIAO ESP32S3 (Sense kit)
 // Display: 1.28" GC9A01 240x240 round TFT, 7 pins (VCC GND SCL SDA DC CS RST)
@@ -181,7 +181,7 @@ void handleSerial() {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  Serial.println("\nDesktop Buddy display test starting");
+  Serial.println("\nJarvis display test starting");
 
   tft.init();
   tft.setRotation(0);

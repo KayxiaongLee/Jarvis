@@ -5,7 +5,7 @@ import soundfile as sf
 from bench_tts import ENGINES
 from common import ROOT
 
-TEXT = "Hi! I'm your desk buddy. Octopuses have three hearts, and two of them stop beating when they swim."
+TEXT = "Hi! I'm your desk companion. Octopuses have three hearts, and two of them stop beating when they swim."
 
 for name, make in ENGINES.items():
     samples, rate = make()(TEXT)

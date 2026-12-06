@@ -2,7 +2,7 @@
 
     uv run python bench/snap_xiao.py [--out FOLDER] [--count 3]
 
-Stop Buddy first (this uses the same port, 8765). Then say "Jarvis" to the XIAO (or press
+Stop Jarvis first (this uses the same port, 8765). Then say "Jarvis" to the XIAO (or press
 BOOT): it connects, and this takes --count photos about 4 s apart, saving them in FOLDER.
 Photos stay on this laptop. Ctrl+C to stop.
 """
@@ -18,8 +18,8 @@ from pathlib import Path
 from aiohttp import WSMsgType, web
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy.bridge import HOTSPOT_ADDRESS, laptop_hotspot_on  # noqa: E402
-from buddy.camera import CameraError, CameraLink  # noqa: E402
+from jarvis.bridge import HOTSPOT_ADDRESS, laptop_hotspot_on  # noqa: E402
+from jarvis.camera import CameraError, CameraLink  # noqa: E402
 
 PORT = 8765
 
@@ -32,7 +32,7 @@ async def main(out: Path, count: int, question: str) -> None:
         sock = request.transport.get_extra_info("sockname")
         print(f"[XIAO checked in from {request.remote}]", flush=True)
         return web.json_response({
-            "websocket": {"url": f"ws://{sock[0]}:{PORT}/xiaozhi/v1/", "token": "buddy"},
+            "websocket": {"url": f"ws://{sock[0]}:{PORT}/xiaozhi/v1/", "token": "jarvis"},
             "server_time": {"timestamp": int(time.time() * 1000), "timezone_offset": 480},
             "firmware": {"version": "", "url": ""}})
 

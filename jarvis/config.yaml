@@ -1,10 +1,10 @@
-# Buddy settings. To change something just for yourself without editing this
-# file, put the same keys in buddy/config.local.yaml; they override these.
+# Jarvis settings. To change something just for yourself without editing this
+# file, put the same keys in jarvis/config.local.yaml; they override these.
 
-# What Buddy calls you. Set it in buddy/config.local.yaml; empty means "your human".
+# What Jarvis calls you. Set it in jarvis/config.local.yaml; empty means "your human".
 user_name: ""
-# How Buddy should refer to you when talking about you, e.g. "he/him", "she/her" or "they/them".
-# Left empty, Buddy uses your name instead (small models otherwise guess, sometimes wrongly).
+# How Jarvis should refer to you when talking about you, e.g. "he/him", "she/her" or "they/them".
+# Left empty, Jarvis uses your name instead (small models otherwise guess, sometimes wrongly).
 user_pronouns: ""
 
 llm:
@@ -19,7 +19,7 @@ stt:
   model: nemo-parakeet-tdt-0.6b-v3
   quantization: int8
   # Chinese: off (switched off 5 Dec 2026, on 6 Dec at Kaylum's request, off again 6 Dec). To switch it on, set
-  # chinese: true here and under tts, and add "你好巴迪" back to wake: phrases.
+  # chinese: true here and under tts, and add "你好贾维斯" back to wake: phrases.
   chinese: false           # Also listen for Chinese (SenseVoice; adds about 0.2 s per question).
   sensevoice_dir: models/sensevoice/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09
 
@@ -51,18 +51,18 @@ face:
 
 wake:
   enabled: true            # Listen for the wake word all the time (push-to-talk still works).
-  phrases: ["hey buddy"]   # The laptop's wake word (the XIAO uses "Jarvis"). Chinese off; was ["hey buddy", "你好巴迪"].
-  variants:                # Other ways people say it (heard 38 of 40 test clips, up from 35).
-    hey buddy: ["HH EY1 B AH1 T IY0", "HH EY0 B AH1 D IY0", "HH EY1 B AH0 D IY0", "HH EY1 B AA1 D IY0"]
+  phrases: ["hey jarvis"]  # The laptop's wake word (the XIAO uses "Jarvis"). Chinese off; add "你好贾维斯" to use it.
+  variants:                # Other ways people say it (extra pronunciations tried when listening).
+    hey jarvis: ["HH EY1 JH AA1 R V AH0 S", "HH EY1 JH AA1 R V IH0 S", "HH EY1 JH AA0 R V AH0 S", "HH EY1 JH AA1 R V AH0 Z"]
   threshold: 0.25          # Lower = wakes more easily (and by mistake more often).
   boost: 1.5               # Higher = favours the wake phrase more.
   model_dir: models/kws/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20
 
 hands_free:
-  # How long you must be quiet before Buddy answers. Each value gets ~0.25 s more while the
+  # How long you must be quiet before Jarvis answers. Each value gets ~0.25 s more while the
   # voice detector decides it's silence. Kaylum chose a few seconds even after a finished
   # sentence, so there's room to start another one: about 2 s, and about 3 s when what you've
-  # said so far is clearly unfinished (judged from the words, buddy/turn.py). Lower the first
+  # said so far is clearly unfinished (judged from the words, jarvis/turn.py). Lower the first
   # three for quicker replies (the old values were 0.5, 1.0 and 1.6).
   silence_to_end_s: 1.75   # a question ("What time is it?")
   statement_pause_s: 1.75  # a sentence the recogniser heard end ("It's going alright.")
@@ -85,14 +85,14 @@ hands_free:
 
 tools:
   home_city: ""            # Used for weather when you don't name a place, e.g. "London".
-  search_results: 3        # Fewer, shorter results = Buddy answers sooner.
-  page_chars: 1500         # How much of a web page Buddy reads.
+  search_results: 3        # Fewer, shorter results = Jarvis answers sooner.
+  page_chars: 1500         # How much of a web page Jarvis reads.
 
 camera:                    # The XIAO's eye (only with --xiao)
   look_width: 320          # Photos are shrunk to this many pixels wide before the model reads them.
                            # Reading time is about 5 s at 320, 8 s at 448, 16 s at the full 640.
 
-bridge:                    # Talking through the XIAO: uv run python -m buddy --xiao
+bridge:                    # Talking through the XIAO: uv run python -m jarvis --xiao
   port: 8765               # The XIAO connects to this laptop on this port.
   host: ""                 # This laptop's home-network address; empty = find it automatically.
   wake_phrases: ["hey jarvis", "jarvis"]   # The XIAO's wake word, trimmed from what was heard.

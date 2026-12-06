@@ -1,5 +1,7 @@
 # Desktop Buddy: Architecture and Build Plan
 
+> **Renamed on 6 Dec 2026:** this project was called *Desktop Buddy* until now and is called *Jarvis* from here on. This document is a dated record, so entries written before the rename still say "Buddy" (including the "Hey Buddy" wake word). File and folder paths have been updated to the new names.
+
 Written 4 December 2026. This is the starting design. Update it as the benchmarks in Phase 1 come in.
 
 ## Progress
@@ -7,13 +9,13 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
 - **4 Dec 2026: display test passed.** [firmware/display_test](../firmware/display_test) shows the colour check and the animated eyes correctly on the XIAO ESP32S3 + 1.28" GC9A01 display, wired as in the pin plan below. The working display settings are: colour inversion on, normal red-green-blue order, 40 MHz SPI.
 - **5 Dec 2026: Phase 0 done, Phase 1 benchmarks done.** Ollama, Qwen3.5 2B and 4B, and the Python environment are installed. Results are in [benchmarks.md](benchmarks.md). Picks so far: **Parakeet** for speech-to-text (3× faster than Whisper at the same accuracy) and **Qwen3.5 4B** for the language model. For the voice it's **Kokoro or Piper**. Measured on the real pipeline, Piper gives the first sound in 2.3 s and runs smoothly. Kokoro takes 4.4 s and stutters, because it competes with the model for the CPU (see benchmarks.md).
 - **5 Dec 2026: voice decision. Kokoro (int8, voice `af_heart`), stutter accepted.** Kaylum chose Kokoro's more natural sound over Piper's speed, knowing it means about 4.4 s to the first sound and about 2.5 s of stutter per reply on this laptop. The voice engine will be a setting, so Piper or a faster computer stays an easy switch. Phase 2 starts the first chunk at the first comma (or 6 words), and also tries the cheap untested tweaks: shorter replies and Kokoro's speed setting.
-- **5 Dec 2026: Phase 2 built** ([buddy/](../buddy), how to run it in [buddy/README.md](../buddy/README.md)). It has push-to-talk on Right Ctrl, plus typing, `say` and recording-input modes. The face window shows 4 states and 7 moods driven by emotion tags. Talking over Buddy interrupts it, and replies run on the first-comma chunking.
+- **5 Dec 2026: Phase 2 built** ([jarvis/](../jarvis), how to run it in [jarvis/README.md](../jarvis/README.md)). It has push-to-talk on Right Ctrl, plus typing, `say` and recording-input modes. The face window shows 4 states and 7 moods driven by emotion tags. Talking over Buddy interrupts it, and replies run on the first-comma chunking.
   - **Verified:** a 5-turn typed conversation with memory (it recalled the cat's name and favourite colour). Three recorded questions answered out loud, with the face window open. The Right Ctrl key opens and closes the microphone.
   - **Measured:** first sound about 5 s after letting go of the key. Stutter averaged 0.26 s per reply now that replies are 1–2 sentences, down from 2.5 s with 3-sentence replies. Kokoro speed 1.15 showed no clear gain, so it stays at 1.0.
   - **Found:** Qwen3.5 only reuses its earlier work when the prompt carries straight on. So Buddy says hello at start-up, which makes the first question take about 2 s to the first word instead of about 7. Memory is also trimmed in one big step rather than one message at a time.
   - **Fixed:** in Kaylum's own terminal, the VPN's system proxy caught calls to the local Ollama server and they failed with error 502. All Ollama connections now ignore proxy settings.
   - **Done:** Kaylum talked to Buddy live and it works, so Phase 2 is complete.
-- **5 Dec 2026: Phase 3 built: lookups.** The tools are web search, news from the past week, reading a page and weather (Open-Meteo), in [buddy/tools.py](../buddy/tools.py). They are the only actions the model can take. Buddy says "Let me check." while a tool runs, and `--debug` shows what each lookup returned.
+- **5 Dec 2026: Phase 3 built: lookups.** The tools are web search, news from the past week, reading a page and weather (Open-Meteo), in [jarvis/tools.py](../jarvis/tools.py). They are the only actions the model can take. Buddy says "Let me check." while a tool runs, and `--debug` shows what each lookup returned.
   - **Verified (by typing and by recorded voice):**
     - London weather for tomorrow: correct, matching Open-Meteo.
     - This week's Premier League news: the answer matched the search results (Chelsea v Liverpool on 5 Dec).
@@ -28,7 +30,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - The 4B model only looked facts up once told firmly that its memory is often wrong.
   - **Not yet done:**
     - Kaylum's live test.
-    - Setting `home_city` in `buddy/config.local.yaml`.
+    - Setting `home_city` in `jarvis/config.local.yaml`.
     - Buddy doesn't always name its source, even though it's told to.
 - **5 Dec 2026: fixes after Kaylum's live test of Phase 3.**
   - **Pauses mid-reply:** about halved. Speech now comes in growing pieces (about 8, 16, 32 words), so the next piece is usually ready in time; Buddy starts about 1.2 s later. Long replies can still pause. Details in benchmarks.md.
@@ -46,7 +48,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - Yahoo only answers some of the time through the VPN and is blocked without it, so when it doesn't answer, Buddy says it couldn't get the price.
   - **Stage directions:** text like *eyes droop* in asterisks is no longer read aloud.
   - **Noticed, not fixed:** asked to repeat an answer in Chinese for a friend, Buddy answered in English. The voice is English-only, and Parakeet heard a Chinese question as garbled Polish-looking words. Chinese would need a Chinese speech-to-text model and Kokoro's Chinese voices.
-- **5 Dec 2026: Chinese added** (details in buddy/README.md, "Chinese").
+- **5 Dec 2026: Chinese added** (details in jarvis/README.md, "Chinese").
   - **Hearing:** SenseVoice (sherpa-onnx, int8) runs alongside Parakeet; if it hears Chinese characters, its text is used. SenseVoice's own language detection was useless here: it called every clip Cantonese, English ones included.
   - **Voice:** Kokoro v1.1-zh (fp16) with Misaki for Chinese pronunciation, and English words inside Chinese text pronounced the English way. The int8 Chinese model is about 10× slower on this CPU, so it isn't used.
   - **Chunking:** now counts Chinese characters (2 ≈ 1 word) and cuts at Chinese punctuation.
@@ -60,7 +62,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - The start-up greeting stays in English.
   - **Not tested:** Kaylum's own spoken Chinese. Only Kokoro's synthetic Chinese has been tried.
   - **Mistake:** one test sent Kaylum's home city (guessed from an order screenshot) to the weather service. Tests now use other cities.
-- **5 Dec 2026: Phase 4 built: hands-free** ([buddy/wake.py](../buddy/wake.py), [buddy/listen.py](../buddy/listen.py)).
+- **5 Dec 2026: Phase 4 built: hands-free** ([jarvis/wake.py](../jarvis/wake.py), [jarvis/listen.py](../jarvis/listen.py)).
   - **Wake word:** sherpa-onnx keyword spotting with its bilingual English + Chinese model, using the phrases "Hey Buddy" and "你好巴迪". No training was needed: phrases are turned into sound units from the model's dictionary or pinyin, plus 4 alternative pronunciations of "Hey Buddy".
   - **End of question:** the Silero voice detector, via sherpa-onnx. After a reply there is a 4-second follow-up window, and push-to-talk still works.
   - **Tested** (`bench/bench_wake.py`, `bench/test_listener.py`):
@@ -69,8 +71,8 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - 0 false wake-ups in a 64-minute real presentation recording, against a goal of fewer than 1 an hour.
     - The listener passed its timeline test: wake word, question, follow-up without the wake word, then timing out back to waiting.
   - **Not tested:** live speech through the microphone. In the attempt, the laptop microphone recorded exact silence (rms 0.000) with Windows permissions allowed, probably because the mic was muted. Playing the phrase through the speakers produced only steady noise on the mic. Kaylum's live test is the "done" check for this phase. The `speech-to-speech` shortcut was not tried: our own pipeline already works with the chosen parts, and that project doesn't support Windows. Still to do from Phase 1: try the `speech-to-speech` shortcut.
-- **5 Dec 2026: Kaylum's live hands-free test worked.** One problem found: asked to introduce itself to Kaylum's friend, Buddy said "your friendly desk robot", as if it belonged to the friend. Fixed in [buddy/llm.py](../buddy/llm.py) with a "Who you belong to" section in the personality and an example introduction to a friend. With the real model, all 7 test introductions (to friends, a sister, in Chinese, and as the first question) said "Kaylum's desk robot". The 4B model tends to repeat the example introduction nearly word for word.
-- **5 Dec 2026: More personality, less repetition** ([buddy/llm.py](../buddy/llm.py), test: `bench/bench_personality.py`).
+- **5 Dec 2026: Kaylum's live hands-free test worked.** One problem found: asked to introduce itself to Kaylum's friend, Buddy said "your friendly desk robot", as if it belonged to the friend. Fixed in [jarvis/llm.py](../jarvis/llm.py) with a "Who you belong to" section in the personality and an example introduction to a friend. With the real model, all 7 test introductions (to friends, a sister, in Chinese, and as the first question) said "Kaylum's desk robot". The 4B model tends to repeat the example introduction nearly word for word.
+- **5 Dec 2026: More personality, less repetition** ([jarvis/llm.py](../jarvis/llm.py), test: `bench/bench_personality.py`).
   - **Research:**
     - Qwen recommends presence_penalty 1.5 for this model, and Ollama's model file already sets it. A test with a fixed seed showed Ollama honours the penalties, but values above 2 garble the words. So sampling settings weren't the fix.
     - Character-card practice (SillyTavern, Open-LLM-VTuber, GLaDOS) and Anki's Vector design guided the rewrite: define the character first, then who it's a companion to, then small moods and habits. Small models copy example dialogue; the advice is to say the examples are for tone only.
@@ -100,14 +102,14 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - In games it can make up "facts". A polar-bear riddle claimed polar bears leave no footprints, because the lookup rule doesn't cover games.
     - The fresh-words reminder only covers similar questions. Advice can still repeat across different ones: "rest your eyes" came up after both "I'm tired" and "Thanks". Repeated tests while Kaylum ran Buddy live made both slow (70–90 s per reply): only one program can use the model at a time.
   - **Found, not fixed:** saying "Hey Buddy" during the follow-up window got transcribed as mixed nonsense ("嘿EY BY") and answered as a question.
-- **5 Dec 2026: Wake word in the follow-up window, and lost first words: fixed** ([buddy/listen.py](../buddy/listen.py), [buddy/wake.py](../buddy/wake.py), [buddy/stt.py](../buddy/stt.py)).
+- **5 Dec 2026: Wake word in the follow-up window, and lost first words: fixed** ([jarvis/listen.py](../jarvis/listen.py), [jarvis/wake.py](../jarvis/wake.py), [jarvis/stt.py](../jarvis/stt.py)).
   - **Follow-up window:** the wake word is now listened for while recording, so "Hey Buddy" inside the follow-up window restarts the recording instead of becoming part of the question.
   - **Transcript routing:** SenseVoice's transcript is used only when it is mostly Chinese, so "嘿EY BY" now goes to Parakeet, which hears "Hey buddy".
   - **Trimming:** a leftover "Hey Buddy" or "Buddy," at the start of a transcript is removed. A recording of only the wake word means "keep listening".
   - **Bigger bug found while testing:** the wake word is spotted 0.26–0.48 s after it ends, and that audio was thrown away. So "Hey Buddy, what's the weather…" lost "what's", and a short "Hey Buddy, what time is it?" was lost entirely. Buddy now keeps the last 0.6 s and starts the recording with it. Audio during the chime is kept too.
   - **Tests:** `bench/test_listener.py` (now with real transcription) passes. All four questions arrive complete and all three time-outs happen. Kaylum's own run-on recording comes through complete. The garbled phrases didn't crash Buddy; the sudden exits in the live session were most likely the window being closed during the 70–90 s waits.
   - **Not tested:** live through the microphone with the chime playing out loud. The test mutes the chime, and the chime's echo now goes into the recording.
-- **5 Dec 2026: Pausing mid-sentence no longer ends the question** ([buddy/turn.py](../buddy/turn.py), [buddy/listen.py](../buddy/listen.py), test: `bench/bench_pauses.py`).
+- **5 Dec 2026: Pausing mid-sentence no longer ends the question** ([jarvis/turn.py](../jarvis/turn.py), [jarvis/listen.py](../jarvis/listen.py), test: `bench/bench_pauses.py`).
   - **The problem:** Kaylum's live test showed "Uh, my friend Sam over here." cut off at a breath, because about 0.75 s of silence always ended the question.
   - **The fix:** at each pause the words so far are transcribed (Parakeet/SenseVoice, about 0.3 s, reused for the answer) and judged:
     - a question ends after 0.5 s;
@@ -144,9 +146,9 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - **Hardware:** Kaylum has the Sense expansion board (microphone and camera).
   - **Firmware:**
     - XiaoZhi 2.6.0, built with ESP-IDF 6.1 (installed in `~\esp`, about 3 GB; Espressif's China mirror was used for the downloads).
-    - Our own board, `firmware/buddy-xiao-s3-sense`: round GC9A01 display, PDM microphone, camera, BOOT button, LED, and the speaker pins planned for Phase 6.
-    - XiaoZhi's build script only offers ESP's built-in wake words, so we build with `idf.py` and `firmware/buddy.sdkconfig`. The first build has no wake word: press BOOT to talk.
-  - **Laptop:** `buddy/bridge.py` (`python -m buddy --xiao`) is Buddy's own server in XiaoZhi's protocol, with no XiaoZhi cloud account.
+    - Our own board, `firmware/jarvis-xiao-s3-sense`: round GC9A01 display, PDM microphone, camera, BOOT button, LED, and the speaker pins planned for Phase 6.
+    - XiaoZhi's build script only offers ESP's built-in wake words, so we build with `idf.py` and `firmware/jarvis.sdkconfig`. The first build has no wake word: press BOOT to talk.
+  - **Laptop:** `jarvis/bridge.py` (`python -m jarvis --xiao`) is Buddy's own server in XiaoZhi's protocol, with no XiaoZhi cloud account.
     - It decodes the XIAO's Opus audio into the same listener, pause handling and speech-to-text.
     - It sends the XIAO what was heard, Buddy's mood and its words.
     - Until Phase 6, Buddy's voice plays from the laptop speakers.
@@ -180,7 +182,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - **Buddy now does a lookup when it says it will:** a reply saying "I'm checking" without a lookup gets one more round, told to use its tools.
   - **Live test, 6 Dec:** four exchanges with follow-ups and price lookups, no stalls; first sound about 9–10 s after speaking.
   - **Still to do in Phase 5:** the camera ("what am I holding?"), and Buddy's own eyes instead of the emoji faces (possibly Phase 7).
-- **6 Dec 2026: Buddy can see: "what am I holding?"** ([buddy/camera.py](../buddy/camera.py), `use_camera` in [buddy/tools.py](../buddy/tools.py) and [buddy/llm.py](../buddy/llm.py)).
+- **6 Dec 2026: Buddy can see: "what am I holding?"** ([jarvis/camera.py](../jarvis/camera.py), `use_camera` in [jarvis/tools.py](../jarvis/tools.py) and [jarvis/llm.py](../jarvis/llm.py)).
   - **Camera on:** `CAMERA_ENABLED 1` and reflashed. Wi-Fi stayed at 60/60 pings. The sensor sits upside down on the Sense board, so the firmware turns the image 180 degrees.
   - **How a photo gets here:** when the XIAO connects, the bridge tells it an upload address (an MCP `initialize` with a vision URL). To look, the bridge sends `self.camera.take_photo`; the XIAO POSTs a JPEG and waits for the HTTP answer, so the laptop answers at once and does the slow thinking afterwards. A photo takes 1–2 s. The XIAO is only connected during a conversation (after "Jarvis"), so Buddy can only look then.
   - **Speed (measured):** the model reads an image at about 50 ms per image token: 5 s at 320 px wide, 8 s at 448, 16 s at the full 640, with good descriptions even when small. A call with a photo can't reuse the model's memory of the conversation, so inside the conversation it re-reads everything (about 21 s) on top of the image.
@@ -358,7 +360,7 @@ Each phase has a test that proves it works. A phase is done only when its test p
 
 ```
 Desktop Bot/
-├── buddy/                  Python app (runs on the laptop); how to run it: buddy/README.md
+├── jarvis/                  Python app (runs on the laptop); how to run it: jarvis/README.md
 │   ├── __main__.py         Talk / text / say / recording modes, and the conversation loop
 │   ├── config.yaml         Model, voice, talk key, memory length, etc. (config.local.yaml overrides)
 │   ├── audio_in.py         Push-to-talk recording (wake word comes in Phase 4)
@@ -372,7 +374,7 @@ Desktop Bot/
 │   └── tools.py            (Phase 3) web_search, news, read_page, weather, time, price, camera
 ├── firmware/
 │   ├── display_test/       Round display test sketch (passed 4 Dec 2026)
-│   └── buddy-xiao-s3-sense/   (Phase 5) XiaoZhi board definition for the XIAO ESP32-S3 Sense
+│   └── jarvis-xiao-s3-sense/   (Phase 5) XiaoZhi board definition for the XIAO ESP32-S3 Sense
 ├── bench/                  Benchmarks (Phase 1) and tests
 ├── scripts/                download_models.py: fetches the models into models/
 ├── models/                 Downloaded voice/wake-word models (not committed)

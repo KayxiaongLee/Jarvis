@@ -1,10 +1,10 @@
-"""Copy Buddy's board definition into the XiaoZhi firmware source and register it.
+"""Copy Jarvis's board definition into the XiaoZhi firmware source and register it.
 
     uv run python firmware/install_board.py
 
-Our board files live in firmware/buddy-xiao-s3-sense/ (kept in git). XiaoZhi expects them in
+Our board files live in firmware/jarvis-xiao-s3-sense/ (kept in git). XiaoZhi expects them in
 <XiaoZhi>/main/boards/, plus an entry in its board menu (main/Kconfig.projbuild) and its build
-list (main/CMakeLists.txt). Our settings (buddy.sdkconfig) are copied in as sdkconfig.buddy.
+list (main/CMakeLists.txt). Our settings (jarvis.sdkconfig) are copied in as sdkconfig.jarvis.
 Safe to run again: it only adds what is missing.
 """
 
@@ -16,11 +16,11 @@ HERE = Path(__file__).resolve().parent
 # XiaoZhi is built outside the project: the space in "Desktop Bot" breaks one of its audio
 # libraries' link paths ("cannot find Bot/firmware/..."). Override with XIAOZHI_DIR.
 XIAOZHI = Path(os.environ.get("XIAOZHI_DIR", Path.home() / "esp" / "xiaozhi-esp32"))
-BOARD = "buddy-xiao-s3-sense"
-SYMBOL = "BOARD_TYPE_BUDDY_XIAO_S3_SENSE"
+BOARD = "jarvis-xiao-s3-sense"
+SYMBOL = "BOARD_TYPE_JARVIS_XIAO_S3_SENSE"
 
 KCONFIG_ENTRY = f"""    config {SYMBOL}
-        bool "Buddy: XIAO ESP32-S3 Sense + 1.28in round display"
+        bool "Jarvis: XIAO ESP32-S3 Sense + 1.28in round display"
         depends on IDF_TARGET_ESP32S3
 """
 CMAKE_ENTRY = f"""elseif(CONFIG_{SYMBOL})
@@ -40,8 +40,8 @@ def main() -> None:
     for f in (HERE / BOARD).iterdir():
         if f.is_file():
             shutil.copy2(f, target / f.name)
-    shutil.copy2(HERE / "buddy.sdkconfig", XIAOZHI / "sdkconfig.buddy")
-    shutil.copy2(HERE / "partitions-buddy-8m.csv", XIAOZHI / "partitions" / "buddy-8m.csv")
+    shutil.copy2(HERE / "jarvis.sdkconfig", XIAOZHI / "sdkconfig.jarvis")
+    shutil.copy2(HERE / "partitions-jarvis-8m.csv", XIAOZHI / "partitions" / "jarvis-8m.csv")
     print(f"Copied board files and settings to {target}")
 
     kconfig = XIAOZHI / "main" / "Kconfig.projbuild"

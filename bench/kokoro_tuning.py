@@ -4,7 +4,7 @@
 
 Tries the full and int8 models with different CPU thread counts on phrases of
 different lengths. Prints the median of 3 runs for each. The shortest time for
-a 3-5 word phrase is what matters most: that is the buddy's first chunk of speech.
+a 3-5 word phrase is what matters most: that is Jarvis's first chunk of speech.
 """
 
 import statistics

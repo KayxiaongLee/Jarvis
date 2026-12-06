@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIPS_DIR = ROOT / "bench" / "clips"
 KOKORO_DIR = ROOT / "models" / "kokoro"
 
-# Test sentences, written like things you would actually say to the buddy.
+# Test sentences, written like things you would actually say to Jarvis.
 SENTENCES = [
-    "Hey buddy, what's the weather going to be like tomorrow afternoon?",
+    "Hey jarvis, what's the weather going to be like tomorrow afternoon?",
     "Can you remind me what we talked about yesterday?",
     "Who won the football match last night, and what was the score?",
     "Tell me a fun fact about octopuses.",

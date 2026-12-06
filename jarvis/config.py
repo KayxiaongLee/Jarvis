@@ -1,4 +1,4 @@
-"""Loads buddy/config.yaml, then buddy/config.local.yaml on top if it exists."""
+"""Loads jarvis/config.yaml, then jarvis/config.local.yaml on top if it exists."""
 
 from pathlib import Path
 

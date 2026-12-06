@@ -1,4 +1,4 @@
-"""Tests buddy/camera.py against a pretend XIAO (no hardware, no models).
+"""Tests jarvis/camera.py against a pretend XIAO (no hardware, no models).
 
     uv run python bench/test_camera_link.py
 
@@ -16,7 +16,7 @@ import aiohttp
 from aiohttp import web
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy.camera import CameraError, CameraLink  # noqa: E402
+from jarvis.camera import CameraError, CameraLink  # noqa: E402
 
 FAKE_JPEG = b"\xff\xd8\xff\xe0" + bytes(range(256)) * 40 + b"\xff\xd9"  # Starts like a JPEG.
 
@@ -117,7 +117,7 @@ async def main() -> None:
 
     print("photo taken")
     r = await run_case("ok")
-    check("the XIAO got the vision address and token", r.get("vision", {}).get("token") == "buddy", str(r.get("vision")))
+    check("the XIAO got the vision address and token", r.get("vision", {}).get("token") == "jarvis", str(r.get("vision")))
     check("the JPEG arrives unchanged", r.get("photo") == FAKE_JPEG)
     check("the upload was answered with 200", r.get("status") == 200)
 

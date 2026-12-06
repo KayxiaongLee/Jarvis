@@ -1,12 +1,12 @@
-"""Wake-word test: does "Hey Buddy" get heard, and how often does Buddy wake by mistake?
+"""Wake-word test: does "Hey Jarvis" get heard, and how often does Jarvis wake by mistake?
 
     uv run python bench/bench_wake.py                  # synthetic test (Kokoro voices)
     uv run python bench/bench_wake.py --long FILE      # count false wake-ups over a long recording
     uv run python bench/bench_wake.py --threshold 0.3 --boost 2.0
 
-Positive clips: "Hey Buddy" (and "你好巴迪") said by several Kokoro voices at different
+Positive clips: "Hey Jarvis" (and "你好贾维斯") said by several Kokoro voices at different
 speeds, alone and followed by a question. Negative clips: ordinary sentences, including
-sound-alikes ("hey", "buddy", "body", "Betty") that should NOT wake Buddy.
+sound-alikes ("hey", "Travis", "Harvey", "service") that should NOT wake Jarvis.
 """
 
 import sys
@@ -15,15 +15,15 @@ import time
 import numpy as np
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
-from buddy import config  # noqa: E402
-from buddy.wake import WakeWord  # noqa: E402
+from jarvis import config  # noqa: E402
+from jarvis.wake import WakeWord  # noqa: E402
 
 RATE = 16000
-POSITIVE_EN = ["Hey Buddy.", "Hey Buddy, what's the weather like today?", "Hey Buddy, tell me a joke."]
-POSITIVE_ZH = ["你好巴迪。", "你好巴迪，今天天气怎么样？"]
+POSITIVE_EN = ["Hey Jarvis.", "Hey Jarvis, what's the weather like today?", "Hey Jarvis, tell me a joke."]
+POSITIVE_ZH = ["你好贾维斯。", "你好贾维斯，今天天气怎么样？"]
 NEGATIVE = [
     "Hey, how are you doing today?",
-    "My buddy and I went to the cinema last night.",
+    "My friend Travis and I went to the cinema last night.",
     "Hey there, could you pass me the salt?",
     "Somebody left their bag on the bus.",
     "Betty bought a bit of butter.",
@@ -34,8 +34,8 @@ NEGATIVE = [
     "He said hey to everybody at the party.",
     "Let's grab a coffee and talk about the project.",
     "The weather has been really strange this week.",
-    "I think the buddy system works well for new staff.",
-    "Hey, buddy is a word people use for friends.",  # contains "hey, buddy" with a pause, borderline
+    "I think the Harvard system works well for new staff.",
+    "Hey, Harvey, is that the service entrance?",  # sounds a little like "hey Jarvis", borderline
 ]
 EN_VOICES = ["af_heart", "am_michael", "bf_emma", "am_adam", "af_bella", "bm_george"]
 ZH_VOICES = ["zf_001", "zm_010"]
@@ -65,8 +65,8 @@ def run_clip(wake: WakeWord, audio: np.ndarray) -> list[str]:
 def synthetic(wake: WakeWord, cfg: dict) -> None:
     from kokoro_onnx import Kokoro
 
-    from buddy.config import project_path
-    from buddy.tts import Voice
+    from jarvis.config import project_path
+    from jarvis.tts import Voice
 
     en = Kokoro(project_path(cfg["tts"]["kokoro_model"]), project_path(cfg["tts"]["kokoro_voices"]))
     zh = Voice._load_chinese({**cfg["tts"]}) if cfg["tts"].get("chinese") else None
@@ -111,7 +111,7 @@ def long_file(wake: WakeWord, path: str) -> None:
 
     import tempfile
 
-    tmp = str(__import__("pathlib").Path(tempfile.gettempdir()) / "buddy_wake16k.wav")  # Not next to the source file.
+    tmp = str(__import__("pathlib").Path(tempfile.gettempdir()) / "jarvis_wake16k.wav")  # Not next to the source file.
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(RATE), tmp], check=True)
     audio, _ = sf.read(tmp, dtype="float32")
     __import__("os").remove(tmp)

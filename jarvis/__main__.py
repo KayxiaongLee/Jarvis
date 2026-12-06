@@ -1,14 +1,14 @@
-"""Run Buddy on the laptop.
+"""Run Jarvis on the laptop.
 
-    uv run python -m buddy                  # talk: hold Right Ctrl, speak, let go
-    uv run python -m buddy --text           # type instead of talking (replies are still spoken)
-    uv run python -m buddy --text --mute    # type, and read the replies instead of hearing them
-    uv run python -m buddy say "Hello!"     # just say a sentence in Buddy's voice
-    uv run python -m buddy --wav a.wav b.wav   # feed in recordings as if you'd said them (testing)
-    uv run python -m buddy --xiao           # talk through the XIAO, Buddy's body (see bridge.py)
+    uv run python -m jarvis                  # talk: hold Right Ctrl, speak, let go
+    uv run python -m jarvis --text           # type instead of talking (replies are still spoken)
+    uv run python -m jarvis --text --mute    # type, and read the replies instead of hearing them
+    uv run python -m jarvis say "Hello!"     # just say a sentence in Jarvis's voice
+    uv run python -m jarvis --wav a.wav b.wav   # feed in recordings as if you'd said them (testing)
+    uv run python -m jarvis --xiao           # talk through the XIAO, Jarvis's body (see bridge.py)
 
 Add --no-face to run without the face window.
-In text mode, type /reset to wipe Buddy's memory of the conversation, or quit to stop.
+In text mode, type /reset to wipe Jarvis's memory of the conversation, or quit to stop.
 """
 
 import argparse
@@ -30,7 +30,7 @@ class NoFace:
     def close(self): pass
 
 
-class Buddy:
+class Jarvis:
     def __init__(self, cfg: dict, face, mute: bool, need_ears: bool):
         from .llm import Brain
         from .stt import Ears
@@ -51,7 +51,7 @@ class Buddy:
 
     # ---- One exchange ----
     def respond(self, text: str | None, t_heard: float | None = None) -> None:
-        """Answer `text` out loud. With text=None, Buddy says hello instead (used at start-up)."""
+        """Answer `text` out loud. With text=None, Jarvis says hello instead (used at start-up)."""
         with self._turn:
             t0 = t_heard or time.perf_counter()
             marks: dict = {}
@@ -64,7 +64,7 @@ class Buddy:
                 self.face.set_state("speaking")
 
             def printed(pieces):
-                print("Buddy: ", end="", flush=True)
+                print("Jarvis: ", end="", flush=True)
                 reply = ""
                 for p in pieces:
                     now = time.perf_counter()
@@ -80,7 +80,7 @@ class Buddy:
                 if hasattr(self.face, "show_reply"):  # The XIAO shows the whole reply.
                     self.face.show_reply(reply.strip())
                 else:
-                    self.face.set_caption(f"Buddy: {reply.strip()[:60]}")
+                    self.face.set_caption(f"Jarvis: {reply.strip()[:60]}")
 
             def on_tool(name, args):
                 from .tools import describe_call
@@ -176,11 +176,11 @@ class Buddy:
         follow_up_s = self.cfg["hands_free"]["follow_up_s"]
 
         def on_follow_up():
-            # After a reply Buddy keeps listening for a while: make that visible, or it looks
+            # After a reply Jarvis keeps listening for a while: make that visible, or it looks
             # as if the wake word is needed again (Kaylum's live test).
             print(f"   [listening for {follow_up_s:g} s more: just talk, no need for the wake word]", flush=True)
             self.face.set_state("listening")
-            self.face.set_caption("Listening... (no need to say Hey Buddy)")
+            self.face.set_caption("Listening... (no need to say Hey Jarvis)")
 
         def on_audio(audio, t_end, turn):
             if listener.last_waited >= 0.1:
@@ -206,7 +206,7 @@ class Buddy:
             if k == key and not held.is_set():  # Windows repeats key-down while it's held.
                 held.set()
                 if self.voice and self.voice.speaking:
-                    self.voice.stop()  # Talking over Buddy interrupts it.
+                    self.voice.stop()  # Talking over Jarvis interrupts it.
                 listener.key_down()
 
         def release(k):
@@ -223,7 +223,7 @@ class Buddy:
             time.sleep(1)
 
     def text(self) -> None:
-        print("\nType to Buddy. /reset wipes its memory, quit stops.\n", flush=True)
+        print("\nType to Jarvis. /reset wipes its memory, quit stops.\n", flush=True)
         while True:
             try:
                 line = input("You: ").strip()
@@ -252,7 +252,7 @@ class Buddy:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="python -m buddy", description="Run Buddy on the laptop.")
+    ap = argparse.ArgumentParser(prog="python -m jarvis", description="Run Jarvis on the laptop.")
     ap.add_argument("command", nargs="?", choices=["say"], help="say: speak the given text and stop")
     ap.add_argument("words", nargs="*", help="text for the say command")
     ap.add_argument("--text", action="store_true", help="type instead of talking")
@@ -260,7 +260,7 @@ def main() -> None:
     ap.add_argument("--wav", nargs="+", metavar="FILE", help="feed in recordings as if spoken")
     ap.add_argument("--no-face", action="store_true", help="don't open the face window")
     ap.add_argument("--xiao", action="store_true",
-                    help="talk through the XIAO (Buddy's body) instead of the laptop microphone")
+                    help="talk through the XIAO (Jarvis's body) instead of the laptop microphone")
     ap.add_argument("--config", help="extra settings file to layer on top")
     ap.add_argument("--debug", action="store_true", help="print what each lookup returned")
     args = ap.parse_args()
@@ -269,7 +269,7 @@ def main() -> None:
     if args.command == "say":
         from .tts import Voice
 
-        Voice(cfg).say(" ".join(args.words) or "Hello! I'm Buddy.")
+        Voice(cfg).say(" ".join(args.words) or "Hello! I'm Jarvis.")
         return
 
     use_face = cfg["face"]["enabled"] and not args.no_face
@@ -286,20 +286,20 @@ def main() -> None:
                 from .bridge import run as run_bridge
 
                 device_face = DeviceFace(face if use_face else None)
-                buddy = Buddy(cfg, device_face, mute=False, need_ears=True)
-                buddy.brain.debug = args.debug
-                run_bridge(buddy, cfg, device_face)
+                jarvis = Jarvis(cfg, device_face, mute=False, need_ears=True)
+                jarvis.brain.debug = args.debug
+                run_bridge(jarvis, cfg, device_face)
                 return
-            buddy = Buddy(cfg, face, mute=args.mute and args.text,
+            jarvis = Jarvis(cfg, face, mute=args.mute and args.text,
                           need_ears=not args.text)
-            buddy.brain.debug = args.debug
+            jarvis.brain.debug = args.debug
             if args.wav:
-                buddy.wav(args.wav)
+                jarvis.wav(args.wav)
                 time.sleep(1.5)
             elif args.text:
-                buddy.text()
+                jarvis.text()
             else:
-                buddy.talk()
+                jarvis.talk()
         except Exception:
             import traceback
 

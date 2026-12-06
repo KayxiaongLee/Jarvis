@@ -1,15 +1,15 @@
 """Hands-free listening: wake word, then record until you stop talking.
 
 One microphone stream feeds everything:
-  waiting    the wake word spotter listens for "Hey Buddy" / "你好巴迪"
+  waiting    the wake word spotter listens for "Hey Jarvis" / "你好贾维斯"
   recording  after the wake word (or in the follow-up window after a reply), audio is
              kept until you stop talking: at each pause your words so far are transcribed
              and judged (turn.py), so a breath mid-sentence doesn't end the question. It
              starts 0.6 s before the wake word was spotted, so words said straight after
-             "Hey Buddy" aren't lost. The wake word is still listened for: said again
+             "Hey Jarvis" aren't lost. The wake word is still listened for: said again
              (often in the follow-up window), it starts the recording afresh
   key        push-to-talk still works: hold the key to talk, as before
-  busy       while Buddy thinks or speaks, the microphone is ignored (otherwise Buddy
+  busy       while Jarvis thinks or speaks, the microphone is ignored (otherwise Jarvis
              would hear itself), except that pressing the key interrupts it
 
 Timings follow what GLaDOS and Jarvis found works (docs/RESEARCH.md): 32 ms voice
@@ -31,7 +31,7 @@ from .config import project_path
 RATE = 16000
 BLOCK = 1600  # 0.1 s
 # The wake word is spotted 0.26-0.48 s after it ends. Audio from just before the spotting
-# is kept, so a question said straight after "Hey Buddy" keeps its first words.
+# is kept, so a question said straight after "Hey Jarvis" keeps its first words.
 PREROLL_BLOCKS = 6  # 0.6 s
 
 
@@ -142,12 +142,12 @@ class Listener:
             self._frames = []
 
     def busy(self) -> None:
-        """Buddy is thinking or speaking: ignore the microphone."""
+        """Jarvis is thinking or speaking: ignore the microphone."""
         with self._lock:
             self.state = "busy"
 
     def done_speaking(self, turn: int, follow_up: bool = True) -> None:
-        """Buddy finished replying to question `turn`: listen for a follow-up without the
+        """Jarvis finished replying to question `turn`: listen for a follow-up without the
         wake word (or just wait for the wake word if follow_up is False)."""
         with self._lock:
             if turn != self.turn or self.state == "key":
@@ -156,7 +156,7 @@ class Listener:
                 self._to_waiting()
                 return
             self._begin_recording(self.follow_up_s, ignore_s=0.3)  # Let the speaker's echo die.
-        self.on_follow_up()  # Show that Buddy is still listening (no wake word needed).
+        self.on_follow_up()  # Show that Jarvis is still listening (no wake word needed).
 
     def key_down(self) -> None:
         with self._lock:
@@ -178,13 +178,13 @@ class Listener:
 
     def _to_waiting(self, reset_wake: bool = True) -> None:
         """Back to waiting for the wake word. The spotter is reset when it may hold old
-        audio (from before Buddy spoke), but not when it has been listening all along."""
+        audio (from before Jarvis spoke), but not when it has been listening all along."""
         self.state = "waiting"
         if self.wake and reset_wake:
             self.wake.reset()
 
     def listen_again(self, turn: int) -> None:
-        """The last recording was only the wake word (you paused after "Hey Buddy"): keep
+        """The last recording was only the wake word (you paused after "Hey Jarvis"): keep
         listening for the question. No second chime: one was already played."""
         with self._lock:
             if turn != self.turn or self.state == "key":
@@ -253,7 +253,7 @@ class Listener:
                 elif self.state == "key":
                     self._frames.append(block)
                 elif self.state == "recording":
-                    # "Hey Buddy" said while recording (often in the follow-up window, out of
+                    # "Hey Jarvis" said while recording (often in the follow-up window, out of
                     # habit) would otherwise be heard as part of the question. Start afresh.
                     heard = self.wake.feed(block) if self.wake else None
                     if heard:
@@ -313,7 +313,7 @@ class Listener:
     def _record(self, block: np.ndarray):
         """Returns None while still recording, the audio when the question ended, or 'cancel'."""
         now = time.perf_counter()
-        if now < self._ignore_until:  # The chime, or the tail of Buddy's own voice.
+        if now < self._ignore_until:  # The chime, or the tail of Jarvis's own voice.
             if self._keep_ignored:  # After the wake word: you may already be talking.
                 self._frames.append(block)
             return None
@@ -330,7 +330,7 @@ class Listener:
         if not self._speech_seen and elapsed >= self._timeout:
             self._frames = []
             # The spotter heard everything while recording; resetting it here would lose a
-            # "Hey Buddy" said just as the window closes.
+            # "Hey Jarvis" said just as the window closes.
             self._to_waiting(reset_wake=False)
             return "cancel"
         return None

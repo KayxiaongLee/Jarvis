@@ -1,12 +1,12 @@
-"""Download the speech models Buddy needs into models/ (they are too big to keep in git).
+"""Download the speech models Jarvis needs into models/ (they are too big to keep in git).
 
-    uv run python scripts/download_models.py             # what English Buddy needs
+    uv run python scripts/download_models.py             # what English Jarvis needs
     uv run python scripts/download_models.py --chinese   # also the Chinese ears and voice
     uv run python scripts/download_models.py --extras    # also Piper and the Smart Turn model
     uv run python scripts/download_models.py --list      # show what would be downloaded
 
 Files that already exist are skipped, so it is safe to run again. The Parakeet speech-to-text
-model is not here: it downloads itself the first time Buddy starts (Hugging Face, through
+model is not here: it downloads itself the first time Jarvis starts (Hugging Face, through
 onnx-asr). The language model comes from Ollama: `ollama pull qwen3.5:4b`.
 
 Uses the standard library only, and respects the HTTP(S)_PROXY environment variables.

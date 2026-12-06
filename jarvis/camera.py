@@ -1,4 +1,4 @@
-"""Buddy's eye, laptop side: asks the XIAO for a photo and receives it.
+"""Jarvis's eye, laptop side: asks the XIAO for a photo and receives it.
 
 How XiaoZhi's camera works (firmware 2.6.0, docs/mcp-protocol.md "Legacy flow"):
   1. When the XIAO connects, we send an MCP "initialize" whose capabilities.vision.url is an
@@ -9,7 +9,7 @@ How XiaoZhi's camera works (firmware 2.6.0, docs/mcp-protocol.md "Legacy flow"):
      store the JPEG and say ok. The slow part (the model reading the picture) happens afterwards.
   4. The XIAO then replies to the tools/call with the HTTP answer's text as the tool result.
 
-The XIAO is only connected during a conversation (after "Jarvis" until Buddy hangs up), so a
+The XIAO is only connected during a conversation (after "Jarvis" until Jarvis hangs up), so a
 photo can only be taken then.
 """
 
@@ -17,7 +17,7 @@ import asyncio
 import json
 import time
 
-VISION_TOKEN = "buddy"  # The XIAO sends it back as "Authorization: Bearer ..."; not a real secret.
+VISION_TOKEN = "jarvis"  # The XIAO sends it back as "Authorization: Bearer ..."; not a real secret.
 MAX_PHOTO_BYTES = 2_000_000  # A 640x480 JPEG is about 30-60 kB; refuse anything absurd.
 
 
@@ -61,7 +61,7 @@ class CameraLink:
             "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"vision": {"url": url, "token": VISION_TOKEN}},
-                "clientInfo": {"name": "buddy-bridge", "version": "1"}}}}
+                "clientInfo": {"name": "jarvis-bridge", "version": "1"}}}}
 
     def _call_message(self, session: str, question: str) -> tuple[int, dict]:
         self._next_id += 1

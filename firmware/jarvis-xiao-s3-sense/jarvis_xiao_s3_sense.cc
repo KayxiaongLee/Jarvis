@@ -1,6 +1,6 @@
-// Buddy's body: Seeed XIAO ESP32-S3 Sense with a 1.28" GC9A01 round display.
+// Jarvis's body: Seeed XIAO ESP32-S3 Sense with a 1.28" GC9A01 round display.
 //
-// Hears through the Sense board's PDM microphone, shows Buddy's face on the round display,
+// Hears through the Sense board's PDM microphone, shows Jarvis's face on the round display,
 // and has the Sense camera for "what am I holding?". The speaker (MAX98357A) comes in Phase 6.
 // Based on XiaoZhi's bread-compact-wifi-s3cam (camera, PDM-style simplex audio) and
 // spotpear/sp-esp32-s3-1.28-box (round GC9A01 display) boards.
@@ -20,7 +20,7 @@
 #include <esp_lcd_gc9a01.h>
 #include <driver/spi_common.h>
 
-#define TAG "BuddyXiaoS3Sense"
+#define TAG "JarvisXiaoS3Sense"
 
 // The status bar sits at the top of a round screen, where it is narrow: pad it inwards so the
 // icons and text stay visible (as XiaoZhi's Spotpear 1.28" round board does).
@@ -36,7 +36,7 @@ public:
     }
 };
 
-class BuddyXiaoS3Sense : public WifiBoard {
+class JarvisXiaoS3Sense : public WifiBoard {
 private:
     Button boot_button_;
     Display* display_ = nullptr;
@@ -129,7 +129,7 @@ private:
     }
 
 public:
-    BuddyXiaoS3Sense() : boot_button_(BOOT_BUTTON_GPIO) {
+    JarvisXiaoS3Sense() : boot_button_(BOOT_BUTTON_GPIO) {
         InitializeSpi();
         InitializeDisplay();
         InitializeButtons();
@@ -176,4 +176,4 @@ public:
     }
 };
 
-DECLARE_BOARD(BuddyXiaoS3Sense);
+DECLARE_BOARD(JarvisXiaoS3Sense);

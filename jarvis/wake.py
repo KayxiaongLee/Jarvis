@@ -1,4 +1,4 @@
-"""Wake word: listens all the time for "Hey Buddy" (or "你好巴迪").
+"""Wake word: listens all the time for "Hey Jarvis" (or "你好贾维斯").
 
 Uses sherpa-onnx keyword spotting with a small English + Chinese model. The wake
 phrases are plain text in config.yaml. They are turned into the model's sound units
@@ -36,12 +36,12 @@ def _phones_zh(phrase: str) -> str:
 
 
 def strip_wake(text: str, phrases: list[str]) -> str:
-    """Remove a wake phrase from the start of a transcript: "Hey Buddy, what time is it?"
+    """Remove a wake phrase from the start of a transcript: "Hey Jarvis, what time is it?"
     becomes "what time is it?". Returns "" if the transcript was only the wake phrase.
 
     The recording starts slightly before the wake word was spotted (so the question's first
-    words aren't lost), which can catch the end of the phrase: "buddy, what time is it?".
-    So the end of a phrase is removed too ("buddy", or "巴迪" for Chinese)."""
+    words aren't lost), which can catch the end of the phrase: "Jarvis, what time is it?".
+    So the end of a phrase is removed too ("Jarvis", or "贾维斯" for Chinese)."""
     import re
 
     for phrase in phrases:
@@ -52,11 +52,11 @@ def strip_wake(text: str, phrases: list[str]) -> str:
         # Whole phrase first, then shorter and shorter endings of it.
         for start in range(0, len(words) - shortest + 1):
             parts = [re.escape(w) for w in words[start:]]
-            if chinese:  # Chinese runs words together: "你好巴迪今天天气怎么样".
+            if chinese:  # Chinese runs words together: "你好贾维斯今天天气怎么样".
                 after = r"[\W_]*"
-            elif start == 0:  # The whole phrase, then a gap: "Hey buddy what's up".
+            elif start == 0:  # The whole phrase, then a gap: "Hey Jarvis what's up".
                 after = r"(?:[\W_]+|$)"
-            else:  # Just "buddy": only as a greeting ("Buddy, ...") so "Buddy is great" stays.
+            else:  # Just "Jarvis": only as a greeting ("Jarvis, ...") so "Jarvis is great" stays.
                 after = r"(?:\s*[,.!?]+\s*|\s*$)"
             m = re.match(r"^\W*" + r"[\W_]*".join(parts) + after, text, re.I)
             if m:
@@ -83,7 +83,7 @@ class WakeWord:
             # Extra ways of saying the same phrase (accents, quick speech), same label.
             for alt in w.get("variants", {}).get(phrase, []):
                 lines.append(f"{alt} :{w['boost']} #{w['threshold']} @{label}")
-        keywords = d / "buddy_keywords.txt"
+        keywords = d / "jarvis_keywords.txt"
         keywords.write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.keywords = lines
         self.spotter = sherpa_onnx.KeywordSpotter(

@@ -1,1 +1,1 @@
-"""Buddy: a voice desk companion. Run it with `uv run python -m buddy`."""
+"""Jarvis: a voice desk companion. Run it with `uv run python -m jarvis`."""

@@ -1,24 +1,24 @@
-# Buddy's firmware settings, layered on XiaoZhi's own defaults by firmware/build.ps1.
+# Jarvis's firmware settings, layered on XiaoZhi's own defaults by firmware/build.ps1.
 # (XiaoZhi's scripts/build.py can't select a custom wake word, so we build with idf.py.)
 
-# The board: XIAO ESP32-S3 Sense + 1.28" round display (firmware/buddy-xiao-s3-sense).
-CONFIG_BOARD_TYPE_BUDDY_XIAO_S3_SENSE=y
+# The board: XIAO ESP32-S3 Sense + 1.28" round display (firmware/jarvis-xiao-s3-sense).
+CONFIG_BOARD_TYPE_JARVIS_XIAO_S3_SENSE=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-# Our own 8 MB layout: one 3.5 MB app slot, 4.4 MB of assets (firmware/partitions-buddy-8m.csv).
-CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/buddy-8m.csv"
+# Our own 8 MB layout: one 3.5 MB app slot, 4.4 MB of assets (firmware/partitions-jarvis-8m.csv).
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/jarvis-8m.csv"
 
 # English menus and messages on the screen.
 CONFIG_LANGUAGE_EN_US=y
 
-# Where the XIAO asks for its server: Buddy's bridge on this laptop (buddy/bridge.py), here the
+# Where the XIAO asks for its server: Jarvis's bridge on this laptop (jarvis/bridge.py), here the
 # default address of the laptop's own Mobile hotspot. An address typed into the XIAO's Wi-Fi setup page
 # (advanced settings) is saved on the XIAO and takes precedence over this one.
 CONFIG_OTA_URL="http://192.168.137.1:8765/xiaozhi/ota/"
 
 # Wake word "Jarvis": Espressif's trained WakeNet model (wn9_jarvis_tts), heard on the XIAO
 # itself. The BOOT button still works too.
-# Tried first: a custom "Hey Buddy" with the English speech-command model (MultiNet 7, mn7_en,
+# Tried first: a custom "Hey Buddy" (the project's earlier name) with the English speech-command model (MultiNet 7, mn7_en,
 # CONFIG_USE_CUSTOM_WAKE_WORD). Its confidence for Kaylum's voice was ~0.1, so it woke about
 # once in six tries even at threshold 10 (default 20), so Kaylum chose a built-in wake word.
 CONFIG_WAKE_WORD_DISABLED=n

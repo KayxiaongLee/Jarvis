@@ -10,12 +10,12 @@ What it measures, for each recorded question in bench/clips/voice_*.wav:
   - speech-to-text time
   - how long the model takes to produce the first chunk worth speaking
   - how long Kokoro takes to turn that chunk into audio
-  - the total: time from the end of your question to the buddy's first sound,
-    including an assumed 0.5 s of silence the buddy waits for to know you've stopped
+  - the total: time from the end of your question to Jarvis's first sound,
+    including an assumed 0.5 s of silence Jarvis waits for to know you've stopped
   - gaps: any moment where the next chunk of speech wasn't ready in time
 
 The model keeps writing while Kokoro speaks, so both share the CPU just as they
-will in the real buddy.
+will in the real jarvis.
 
 Chunking strategies:
   sentence  speak each full sentence (the simple approach)
@@ -40,11 +40,11 @@ ollama = _ollama.Client(trust_env=False)
 
 from common import CLIPS_DIR, KOKORO_DIR, ROOT
 
-VAD_WAIT_S = 0.5  # Silence the buddy waits for before deciding you've finished.
+VAD_WAIT_S = 0.5  # Silence Jarvis waits for before deciding you've finished.
 MODEL = "qwen3.5:4b"
 VOICE = "af_heart"
 SYSTEM = (
-    "You are Buddy, a friendly little desk robot. Reply in one to three short, "
+    "You are Jarvis, a friendly little desk robot. Reply in one to three short, "
     "spoken-style sentences. No lists, no markdown, no emoji. "
     f"Today is {datetime.now():%A %d %B %Y}. You cannot look things up yet, so if "
     "you don't know something current, say so briefly."
@@ -52,7 +52,7 @@ SYSTEM = (
 # --style leadin: replies open with a tiny reaction ("Ooh,", "Sure!"), which gives
 # the voice a very short first chunk to say while the rest is still being written.
 LEADIN_SYSTEM = (
-    "You are Buddy, a friendly little desk robot. Always start your reply with a "
+    "You are Jarvis, a friendly little desk robot. Always start your reply with a "
     "very short reaction of one to three words followed by a comma or exclamation "
     "mark, for example 'Ooh,' or 'Sure!' or 'Hmm, good question.' Then answer in one "
     "or two short, spoken-style sentences. No lists, no markdown, no emoji. "
@@ -261,7 +261,7 @@ def main() -> None:
             print(f"{clip.name}: first sound {r['first_sound_s']:.2f} s  "
                   f"(silence {VAD_WAIT_S} + speech-to-text {r['stt_s']} + model {r['first_chunk_s']} "
                   f"+ voice {r['first_tts_s']}), gaps {r['gaps_s']} s", flush=True)
-            print(f"   you: {r['question']}\n   buddy: {' | '.join(r['chunks'])}", flush=True)
+            print(f"   you: {r['question']}\n   jarvis: {' | '.join(r['chunks'])}", flush=True)
             # Save the reply as one file, with the same short pause between chunks.
             if audio_chunks:
                 # Lay the chunks on a timeline that starts when you stop talking.

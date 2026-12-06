@@ -24,13 +24,13 @@ ollama = _ollama.Client(trust_env=False)
 from common import ROOT
 
 SYSTEM = (
-    "You are Buddy, a friendly little desk robot. Reply in one to three short, "
+    "You are Jarvis, a friendly little desk robot. Reply in one to three short, "
     "spoken-style sentences. No lists, no markdown, no emoji. "
     f"Today is {datetime.now():%A %d %B %Y}."
 )
 
 PROMPTS = [
-    "Hey buddy, how's it going?",
+    "Hey Jarvis, how's it going?",
     "Tell me a fun fact about octopuses.",
     "Explain in simple terms why the sky is blue.",
 ]

@@ -1,4 +1,4 @@
-"""Pause test: does Buddy let you finish a sentence when you pause for breath mid-way?
+"""Pause test: does Jarvis let you finish a sentence when you pause for breath mid-way?
 
     uv run python bench/bench_pauses.py
 
@@ -6,7 +6,7 @@ Each question is played into the listener with a pause inserted at a gap between
 its middle (0.6, 0.9, 1.2 and 1.5 s), plus once with no pause. Scored, for silence-only endpointing
 (the old way) and judged by the words so far plus the Smart Turn model (the new way):
   whole      the question came through in one piece (not cut at the pause)
-  end wait   silence after the last word before Buddy took the question (the extra delay)
+  end wait   silence after the last word before Jarvis took the question (the extra delay)
 Questions: Kaylum's five recordings in bench/clips, and two synthetic ones that trail off.
 """
 
@@ -20,8 +20,8 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy import config  # noqa: E402
-from buddy.listen import Listener  # noqa: E402
+from jarvis import config  # noqa: E402
+from jarvis.listen import Listener  # noqa: E402
 
 RATE = 16000
 PAUSES = [0.0, 0.6, 0.9, 1.2, 1.5]
@@ -48,7 +48,7 @@ def word_gap(a):
 def make_cases():
     from kokoro_onnx import Kokoro
 
-    from buddy.config import project_path
+    from jarvis.config import project_path
 
     cfg = config.load()
     cases = []
@@ -120,7 +120,7 @@ def run(cfg, cases, label, transcribe=None):
 def main():
     cfg = config.load()
     cases = make_cases()
-    from buddy.stt import Ears
+    from jarvis.stt import Ears
 
     ears = Ears(cfg)
     run(cfg, cases, "silence only (old)")

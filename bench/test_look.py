@@ -1,8 +1,8 @@
-"""Tests Buddy's use_camera tool with the real model and a saved XIAO photo as the camera.
+"""Tests Jarvis's use_camera tool with the real model and a saved XIAO photo as the camera.
 
     uv run python bench/test_look.py [photo.jpg]
 
-Needs Ollama running (stop Buddy first: two programs on one model slow each other badly).
+Needs Ollama running (stop Jarvis first: two programs on one model slow each other badly).
 Checks: a look request uses the camera and answers from the photo; an ordinary question does
 not; a camera that fails, or no camera at all, gets an honest "I can't see"; and the
 conversation history stays consistent afterwards.
@@ -14,9 +14,9 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")  # Windows would otherwise fail printing Chinese.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from buddy import config  # noqa: E402
-from buddy.camera import CameraError  # noqa: E402
-from buddy.llm import Brain  # noqa: E402
+from jarvis import config  # noqa: E402
+from jarvis.camera import CameraError  # noqa: E402
+from jarvis.llm import Brain  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 photo_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "bench/snaps/xiao_191458_2.jpg"
@@ -41,7 +41,7 @@ def ask(brain: Brain, text: str) -> dict:
         reply += piece
     total = time.perf_counter() - t0
     print(f"\n> {text}\n  tools: {tools_used or 'none'} | mood: {moods} | first words {first or 0:.1f}s, "
-          f"all {total:.1f}s\n  Buddy: {reply.strip()}", flush=True)
+          f"all {total:.1f}s\n  Jarvis: {reply.strip()}", flush=True)
     return {"tools": tools_used, "reply": reply.strip(), "first": first, "total": total, "moods": moods}
 
 
@@ -57,7 +57,7 @@ def history_consistent(brain: Brain) -> bool:
 
 
 print("== 0. spotting look requests (no model needed)")
-from buddy.llm import wants_camera  # noqa: E402
+from jarvis.llm import wants_camera  # noqa: E402
 
 for q in ["What am I holding right now?", "what do you see?", "Can you see me?", "Look at this!",
           "What's this?", "how do I look today", "What am I wearing?", "Take a look at my drawing",

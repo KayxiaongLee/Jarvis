@@ -1,14 +1,14 @@
-"""The laptop side of Buddy's body: a server the XIAO talks to, in XiaoZhi's protocol.
+"""The laptop side of Jarvis's body: a server the XIAO talks to, in XiaoZhi's protocol.
 
-    uv run python -m buddy --xiao
+    uv run python -m jarvis --xiao
 
-The XIAO (running XiaoZhi firmware with our board definition, firmware/buddy-xiao-s3-sense)
+The XIAO (running XiaoZhi firmware with our board definition, firmware/jarvis-xiao-s3-sense)
 hears its wake word ("Jarvis"), then streams its microphone here over Wi-Fi. This server:
   POST /xiaozhi/ota/   tells the XIAO where to connect (XiaoZhi asks this at start-up)
   GET  /xiaozhi/v1/    the live WebSocket: Opus audio in, and back out to the XIAO:
-                       what you said (stt), Buddy's mood (llm emotion) and words (tts)
+                       what you said (stt), Jarvis's mood (llm emotion) and words (tts)
 The listening, pause handling, speech-to-text, thinking and voice are the same as on the
-laptop (listen.py, llm.py, tts.py). Until the amplifier and speaker arrive (Phase 6), Buddy's
+laptop (listen.py, llm.py, tts.py). Until the amplifier and speaker arrive (Phase 6), Jarvis's
 voice plays from the laptop speakers.
 
 Protocol: firmware/xiaozhi-esp32/docs/websocket.md and docs/ota.md (XiaoZhi 2.6.0).
@@ -29,7 +29,7 @@ from .camera import CameraError, CameraLink
 RATE = 16000
 BLOCK = 1600  # 0.1 s, the listener's block size
 
-# Buddy's moods -> the faces XiaoZhi can show.
+# Jarvis's moods -> the faces XiaoZhi can show.
 EMOTIONS = {"neutral": "neutral", "happy": "happy", "sad": "sad", "surprised": "surprised",
             "curious": "thinking", "sleepy": "sleepy", "angry": "angry"}
 
@@ -89,9 +89,9 @@ class OpusIn:
 
 
 class DeviceFace:
-    """Shows Buddy's state on the XIAO (and on the laptop's face window, if one is open).
+    """Shows Jarvis's state on the XIAO (and on the laptop's face window, if one is open).
 
-    Buddy.respond() drives a face with set_state/set_mood/set_caption; here those become
+    Jarvis.respond() drives a face with set_state/set_mood/set_caption; here those become
     XiaoZhi messages: tts start/stop (speaking), llm emotion (mood), stt and sentence text."""
 
     def __init__(self, local_face=None):
@@ -127,9 +127,9 @@ class DeviceFace:
             self._say(text)
 
     def show_reply(self, text: str) -> None:
-        """Buddy's whole reply, shown as a subtitle on the XIAO."""
+        """Jarvis's whole reply, shown as a subtitle on the XIAO."""
         if self.local:
-            self.local.set_caption(f"Buddy: {text[:60]}")
+            self.local.set_caption(f"Jarvis: {text[:60]}")
         self._say(text)
 
     def _say(self, text: str) -> None:
@@ -145,16 +145,16 @@ class DeviceFace:
 
 
 class Bridge:
-    def __init__(self, buddy, cfg: dict, face: DeviceFace):
+    def __init__(self, jarvis, cfg: dict, face: DeviceFace):
         from .listen import Listener
 
         b = cfg.get("bridge", {})
-        # The XIAO has its own wake word ("Jarvis"); trim that, not the laptop's "Hey Buddy",
+        # The XIAO has its own wake word ("Jarvis"); trim that, not the laptop's "Hey Jarvis",
         # from the start of what was heard.
         cfg = {**cfg, "wake": {**cfg["wake"], "enabled": True,
                                "phrases": b.get("wake_phrases", ["hey jarvis", "jarvis"])}}
-        buddy.cfg = cfg
-        self.buddy, self.cfg, self.face = buddy, cfg, face
+        jarvis.cfg = cfg
+        self.jarvis, self.cfg, self.face = jarvis, cfg, face
         self.port = b.get("port", 8765)
         self.host = b.get("host") or lan_address()
         h = cfg["hands_free"]
@@ -165,10 +165,10 @@ class Bridge:
         self.session = ""  # Id of the current XIAO connection (used in its MCP messages).
         self.vision_url = ""  # Where the XIAO uploads photos (set when it connects).
         self.camera = CameraLink()
-        buddy.brain.tools.camera = self.snapshot  # Gives Buddy's use_camera tool its eye.
+        jarvis.brain.tools.camera = self.snapshot  # Gives Jarvis's use_camera tool its eye.
         self.replied = False  # The next "listen start" is a follow-up after a reply.
         self.listener = Listener(cfg, None, self._on_listening, self._on_audio, self._on_cancel,
-                                 transcribe=buddy.ears.transcribe, mic=False)
+                                 transcribe=jarvis.ears.transcribe, mic=False)
 
     # ---- From the listener (worker threads) ----
     def _on_listening(self) -> None:
@@ -183,7 +183,7 @@ class Bridge:
         if self.listener.last_waited >= 0.1:
             print(f"   [you might not have finished, so I waited {self.listener.last_waited:.1f} s longer]",
                   flush=True)
-        heard = self.buddy.hear(audio, t_end, self.listener.last_text)
+        heard = self.jarvis.hear(audio, t_end, self.listener.last_text)
         if heard == "wake":  # Only the wake word was heard: keep listening for the question.
             self.listener.begin(self.start_timeout)
         elif heard == "answered":
@@ -222,7 +222,7 @@ class Bridge:
         sock = request.transport.get_extra_info("sockname") if request.transport else None
         host = self.cfg.get("bridge", {}).get("host") or (sock[0] if sock else self.host)
         return web.json_response({
-            "websocket": {"url": f"ws://{host}:{self.port}/xiaozhi/v1/", "token": "buddy"},
+            "websocket": {"url": f"ws://{host}:{self.port}/xiaozhi/v1/", "token": "jarvis"},
             "server_time": {"timestamp": int(time.time() * 1000), "timezone_offset": offset},
             "firmware": {"version": version, "url": ""},  # No firmware updates from here.
         })
@@ -235,7 +235,7 @@ class Bridge:
     async def health(self, request):
         from aiohttp import web
 
-        return web.Response(text="Buddy bridge is running.\n")
+        return web.Response(text="Jarvis bridge is running.\n")
 
     # ---- WebSocket: the conversation ----
     async def websocket(self, request):
@@ -299,8 +299,8 @@ class Bridge:
             elif state == "stop":
                 self.listener.finish()  # Button released (manual mode): that's the question.
         elif kind == "abort":
-            if self.buddy.voice and self.buddy.voice.speaking:
-                self.buddy.voice.stop()  # Pressed the button while Buddy was talking.
+            if self.jarvis.voice and self.jarvis.voice.speaking:
+                self.jarvis.voice.stop()  # Pressed the button while Jarvis was talking.
 
     def snapshot(self, question: str = "What is in front of you?", timeout: float = 15.0) -> bytes:
         """Ask the XIAO for a photo; returns the JPEG. Call from a worker thread (not the event
@@ -333,7 +333,7 @@ class Bridge:
             host = HOTSPOT_ADDRESS if laptop_hotspot_on() else self.host
             where = ("on the laptop's Mobile hotspot" if host == HOTSPOT_ADDRESS else
                      "Mobile hotspot is OFF, so on this network (turn the hotspot on for the XIAO)")
-            print(f"\nBuddy is waiting for the XIAO, {where}. Its setup address (OTA URL) is:\n"
+            print(f"\nJarvis is waiting for the XIAO, {where}. Its setup address (OTA URL) is:\n"
                   f"   http://{host}:{self.port}/xiaozhi/ota/\n"
                   f"Say \"Jarvis\" to the XIAO, or press its BOOT button, then speak. "
                   f"Press Ctrl+C to stop.\n", flush=True)
@@ -342,5 +342,5 @@ class Bridge:
         asyncio.run(main())
 
 
-def run(buddy, cfg: dict, face: DeviceFace) -> None:
-    Bridge(buddy, cfg, face).run()
+def run(jarvis, cfg: dict, face: DeviceFace) -> None:
+    Bridge(jarvis, cfg, face).run()

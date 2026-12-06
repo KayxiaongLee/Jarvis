@@ -1,8 +1,8 @@
-"""Buddy's tools: the only actions the model may take. There is no general command line.
+"""Jarvis's tools: the only actions the model may take. There is no general command line.
 
 Results are kept short on purpose. On this laptop the model reads about 50 tokens
 per second, so every 100 words of search results adds roughly 3 seconds before
-Buddy can answer.
+Jarvis can answer.
 """
 
 import json
@@ -116,7 +116,7 @@ class Tools:
         # plugs this in (bridge.snapshot). None on the laptop alone: no camera there.
         self.camera = None
         self.http = httpx.Client(timeout=12, follow_redirects=True,
-                                 headers={"User-Agent": "Mozilla/5.0 (desk-buddy)"})
+                                 headers={"User-Agent": "Mozilla/5.0 (jarvis)"})
 
     def run(self, name: str, args: dict) -> str:
         try:

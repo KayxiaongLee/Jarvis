@@ -1,5 +1,7 @@
 # Phase 1 benchmarks
 
+> **Renamed on 6 Dec 2026:** this project was called *Desktop Buddy* until now and is called *Jarvis* from here on. This document is a dated record, so entries written before the rename still say "Buddy" (including the "Hey Buddy" wake word). File and folder paths have been updated to the new names.
+
 Measured 4–5 December 2026 on the laptop (Intel i5-1035G1, 4 cores, 11.8 GB RAM, no NVIDIA GPU), everything on the CPU. The scripts are in [`bench/`](../bench) and the raw results in `bench/results/*.jsonl`. Re-run any of them with `uv run python bench/<script>.py`.
 
 ## Result in one line

@@ -5,7 +5,7 @@
 
 Measures how long each sentence takes to synthesise compared with how long it
 takes to say ("real-time factor": below 1.0 means faster than speaking it).
-The first sentence's time is what adds to the buddy's delay before it speaks.
+The first sentence's time is what adds to Jarvis's delay before it speaks.
 Results are appended to bench/results/tts.jsonl.
 """
 

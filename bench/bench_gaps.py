@@ -1,9 +1,9 @@
-"""Measure pauses between sentences in Buddy's longer replies.
+"""Measure pauses between sentences in Jarvis's longer replies.
 
     uv run python bench/bench_gaps.py                  # all setups
     uv run python bench/bench_gaps.py clause priority  # chosen setups only
 
-Uses Buddy's real brain and voice, but "plays" the audio silently (waiting as long
+Uses Jarvis's real brain and voice, but "plays" the audio silently (waiting as long
 as playing would take), so tests don't make noise and timings are unchanged.
 Setups:
   baseline   first piece at the first comma, then whole sentences (the current behaviour)
@@ -37,9 +37,9 @@ SETUPS = {"baseline": ("sentence", False), "clause": ("clause", False),
 def run_setup(name: str) -> dict:
     """Runs in its own process, so CPU priority changes don't leak into other setups."""
     sys.path.insert(0, str(ROOT))
-    from buddy import config
-    from buddy.llm import FILLERS, Brain
-    from buddy.tts import Voice, raise_priority
+    from jarvis import config
+    from jarvis.llm import FILLERS, Brain
+    from jarvis.tts import Voice, raise_priority
 
     later, priority = SETUPS[name]
     cfg = config.load()

@@ -20,7 +20,7 @@ LATIN_WORD = re.compile(r"[A-Za-z]+")
 
 def is_mostly_chinese(text: str) -> bool:
     """True if SenseVoice's text is really Chinese. English speech sometimes comes back as one
-    stray character plus letters ("Hey Buddy" became "嘿EY BY"), so a single character isn't
+    stray character plus letters ("Hey Jarvis" became "嘿EY BY"), so a single character isn't
     enough: Chinese characters must be at least twice the number of English words. Chinese
     with an English word in it ("今天NBA比赛怎么样") still counts as Chinese."""
     chars = len(CJK.findall(text))
