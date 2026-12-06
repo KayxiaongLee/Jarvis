@@ -114,7 +114,10 @@ If the XIAO sees a network but "could not connect", **check its antenna is click
 - **6 Dec 2026 (after the rename, board `jarvis-xiao-s3-sense`):** worked; seven exchanges with
   follow-ups and a camera look. First sound 5–9 s after speaking. The camera look was slow (about
   34 s), which is still to be looked into.
-- The screen shows XiaoZhi's emoji faces for now, not Jarvis's own eyes.
+- **The screen shows Jarvis's own eyes** (`jarvis-xiao-s3-sense/jarvis_eyes.h`, since 6 Dec 2026), a
+  port of the laptop's face window: they blink and glance when idle, grow with a pulsing ring
+  when listening, look up with counting dots when thinking, bob when speaking, and show the
+  seven moods. The bridge sends "thinking" and the mood names as XiaoZhi `llm` emotions.
 
 `bench/fake_xiao.py` pretends to be the XIAO, to test the bridge without hardware.
 

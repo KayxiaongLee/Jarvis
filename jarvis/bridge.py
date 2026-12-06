@@ -29,9 +29,9 @@ from .camera import CameraError, CameraLink
 RATE = 16000
 BLOCK = 1600  # 0.1 s, the listener's block size
 
-# Jarvis's moods -> the faces XiaoZhi can show.
-EMOTIONS = {"neutral": "neutral", "happy": "happy", "sad": "sad", "surprised": "surprised",
-            "curious": "thinking", "sleepy": "sleepy", "angry": "angry"}
+# Jarvis's moods, sent to the XIAO by name: its eyes (firmware/jarvis-xiao-s3-sense/jarvis_eyes.h)
+# know these seven, plus "thinking" for the thinking state.
+MOODS = ("neutral", "happy", "sad", "surprised", "curious", "sleepy", "angry")
 
 
 def lan_address() -> str:
@@ -98,6 +98,8 @@ class DeviceFace:
         self.local = local_face
         self.send = None  # Set per connection: a thread-safe "send this JSON" function.
         self.speaking = False
+        self.thinking = False
+        self.mood = "neutral"
 
     def _send(self, msg: dict) -> None:
         if self.send:
@@ -106,6 +108,14 @@ class DeviceFace:
     def set_state(self, state: str) -> None:
         if self.local:
             self.local.set_state(state)
+        # The XIAO has no thinking state of its own, so it is sent as the emotion "thinking";
+        # sending the mood again ends it. A mood that arrives while thinking waits until then.
+        if state == "thinking" and not self.thinking:
+            self.thinking = True
+            self._send({"type": "llm", "emotion": "thinking"})
+        elif state != "thinking" and self.thinking:
+            self.thinking = False
+            self._send({"type": "llm", "emotion": self.mood})
         if state == "speaking" and not self.speaking:
             self.speaking = True
             self._send({"type": "tts", "state": "start"})
@@ -116,7 +126,9 @@ class DeviceFace:
     def set_mood(self, mood: str) -> None:
         if self.local:
             self.local.set_mood(mood)
-        self._send({"type": "llm", "emotion": EMOTIONS.get(mood, "neutral")})
+        self.mood = mood if mood in MOODS else "neutral"
+        if not self.thinking:
+            self._send({"type": "llm", "emotion": self.mood})
 
     def set_caption(self, text: str) -> None:
         if self.local:

@@ -1,6 +1,6 @@
 // Jarvis's body: Seeed XIAO ESP32-S3 Sense with a 1.28" GC9A01 round display.
 //
-// Hears through the Sense board's PDM microphone, shows Jarvis's face on the round display,
+// Hears through the Sense board's PDM microphone, shows Jarvis's eyes on the round display (jarvis_eyes.h),
 // and has the Sense camera for "what am I holding?". The speaker (MAX98357A) comes in Phase 6.
 // Based on XiaoZhi's bread-compact-wifi-s3cam (camera, PDM-style simplex audio) and
 // spotpear/sp-esp32-s3-1.28-box (round GC9A01 display) boards.
@@ -13,6 +13,7 @@
 #include "config.h"
 #include "led/gpio_led.h"
 #include "esp32_camera.h"
+#include "jarvis_eyes.h"
 
 #include <esp_log.h>
 #include <esp_lcd_panel_io.h>
@@ -21,20 +22,6 @@
 #include <driver/spi_common.h>
 
 #define TAG "JarvisXiaoS3Sense"
-
-// The status bar sits at the top of a round screen, where it is narrow: pad it inwards so the
-// icons and text stay visible (as XiaoZhi's Spotpear 1.28" round board does).
-class RoundLcdDisplay : public SpiLcdDisplay {
-public:
-    using SpiLcdDisplay::SpiLcdDisplay;
-
-    virtual void SetupUI() override {
-        SpiLcdDisplay::SetupUI();
-        DisplayLockGuard lock(this);
-        lv_obj_set_style_pad_left(status_bar_, LV_HOR_RES * 0.33, 0);
-        lv_obj_set_style_pad_right(status_bar_, LV_HOR_RES * 0.33, 0);
-    }
-};
 
 class JarvisXiaoS3Sense : public WifiBoard {
 private:
@@ -79,9 +66,9 @@ private:
         ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y));
         ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
 
-        display_ = new RoundLcdDisplay(panel_io, panel, DISPLAY_WIDTH, DISPLAY_HEIGHT,
-                                       DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y,
-                                       DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
+        display_ = new JarvisEyesDisplay(panel_io, panel, DISPLAY_WIDTH, DISPLAY_HEIGHT,
+                                         DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y,
+                                         DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
     }
 
     void InitializeCamera() {

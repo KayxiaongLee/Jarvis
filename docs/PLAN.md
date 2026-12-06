@@ -199,6 +199,10 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - The camera look took about 34 s instead of the 11–13 s measured earlier (the model spent 32 s reading a 242-token prompt with the photo).
     - Start-up took 105 s, against 20–35 s before; the model's first read took 84 s, probably because it was loading from disk after the firmware build.
   - **Not yet tested live:** "Hey Jarvis" through the laptop's own microphone.
+- **6 Dec 2026: Jarvis's own eyes on the round display.**
+  - `firmware/jarvis-xiao-s3-sense/jarvis_eyes.h` replaces XiaoZhi's emoji faces with the laptop face window's eyes, scaled to 240 px and drawn with plain LVGL objects (about 30 updates a second). Dark theme, so the eyes sit on black; the status text and subtitles stay.
+  - States come from XiaoZhi's status (listening, speaking, standby) plus a "thinking" emotion from the bridge; moods arrive as their own names ("curious" is no longer sent as XiaoZhi's "thinking" face).
+  - Built (26% of the app slot still free), flashed, booted without errors; Kaylum checked it on the screen and it looks right.
 
 ## The short version
 
