@@ -129,14 +129,16 @@ uv run python -m buddy.face_sim
 
 ## Chinese
 
-> **Switched off for now (5 Dec 2026)**, until a Chinese speaker can review it. While it's off:
-> - the Chinese speech recogniser and Chinese voice don't load;
-> - "你好巴迪" doesn't wake Buddy;
-> - Buddy answers any Chinese message in English, saying it can only speak English for now.
+> **On.** It was switched off on 5 Dec 2026, pending review by a Chinese speaker, and back on
+> at Kaylum's request on 6 Dec. The XIAO's wake word is always "Jarvis"; once awake, it
+> understands and answers Chinese too.
 >
-> To switch it back on, in `buddy/config.yaml`:
-> - set `stt: chinese: true` and `tts: chinese: true`;
-> - add `"你好巴迪"` back to `wake: phrases`.
+> To switch it off, in `buddy/config.yaml`:
+> - set `stt: chinese: false` and `tts: chinese: false`;
+> - remove `"你好巴迪"` from `wake: phrases`.
+>
+> While it's off, the Chinese speech recogniser and voice don't load, "你好巴迪" doesn't wake
+> Buddy, and Buddy answers any Chinese message in English, saying it only speaks English for now.
 >
 > Everything below describes how it works when on.
 
