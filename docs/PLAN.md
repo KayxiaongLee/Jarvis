@@ -166,6 +166,20 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - The "Hey Buddy" wake word on the XIAO.
     - The camera ("what am I holding?").
     - Buddy's own eyes instead of the emoji faces (possibly Phase 7).
+- **6 Dec 2026: Wake word on the XIAO ("Jarvis"), and a reliable Wi-Fi link** (details in [firmware/README.md](../firmware/README.md)).
+  - **Custom "Hey Buddy" didn't work well enough.** It used Espressif's English speech-command model (MultiNet 7).
+    - The model needed Buddy's own flash layout, since it didn't fit XiaoZhi's.
+    - It also needed a microphone boost: the mic was 15 dB too quiet, and is now boosted 10x.
+    - Even so, it scored about 0.1 confidence on Kaylum's voice and woke about once in six tries.
+  - **Kaylum chose Espressif's trained "Jarvis"** instead; it wakes after a try or two.
+  - **Wi-Fi drop-outs:** through the phone hotspot, the XIAO lost 25–70% of pings to the laptop, got stuck on "Listening" and failed to connect after the wake word.
+    - Keeping its Wi-Fi awake and switching off the camera didn't help.
+    - Fix: the XIAO joins the laptop's own Mobile hotspot (2.4 GHz): 60/60 pings at about 5 ms.
+    - `firmware/set_wifi.py` writes its Wi-Fi details over USB.
+  - **Chinese** is back on (Kaylum's request).
+  - **Buddy now does a lookup when it says it will:** a reply saying "I'm checking" without a lookup gets one more round, told to use its tools.
+  - **Live test, 6 Dec:** four exchanges with follow-ups and price lookups, no stalls; first sound about 9–10 s after speaking.
+  - **Still to do in Phase 5:** the camera ("what am I holding?"), and Buddy's own eyes instead of the emoji faces (possibly Phase 7).
 
 ## The short version
 

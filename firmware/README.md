@@ -46,39 +46,66 @@ powershell -ExecutionPolicy Bypass -File firmware\build.ps1 -Port COM11
 Leave out `-Port` to build without flashing. Add `-Clean` after changing `buddy.sdkconfig`. The
 XIAO was on COM11 for the display test; Device Manager shows the port if it changes.
 
-## First start: Wi-Fi
+## Wi-Fi: the laptop's own hotspot
 
-**Use Kaylum's phone hotspot (2.4 GHz) for both the laptop and the XIAO.**
-The campus Wi-Fi doesn't let devices reach each other: the XIAO couldn't reach
-the laptop there.
+**The XIAO joins the laptop's Windows Mobile hotspot.** The laptop itself stays on Kaylum's
+phone hotspot for internet. Two other setups failed:
+- **Campus Wi-Fi:** doesn't let devices reach each other at all.
+- **Both on the phone hotspot:** the phone relayed badly between its clients, losing 25-70% of
+  pings to the XIAO with 6-second gaps. The XIAO got stuck on "Listening" and failed to connect
+  after its wake word.
+On the laptop's own hotspot: 60/60 pings at about 5 ms.
 
-1. With no Wi-Fi saved, the XIAO starts its own hotspot (Xiaozhi-XXXX) and shows it on screen.
-   To redo Wi-Fi later, replug the XIAO and tap BOOT while it's starting.
-2. Join that hotspot from the laptop and open http://192.168.4.1.
-3. **Advanced** tab first: set the OTA URL to the address the bridge prints at start-up, for
-   example `http://192.168.137.1:8765/xiaozhi/ota/`, and save.
-4. **Wi-Fi Config** tab: choose the hotspot, enter its password, then click Connect. The XIAO
-   restarts and shows the time and a face. Reconnect the laptop to the hotspot.
+**Laptop: Settings → Network & internet → Mobile hotspot.** Share from Wi-Fi, over Wi-Fi.
+Under Properties → Edit:
+- **Band: 2.4 GHz.** On "Auto" Windows chose 5 GHz, which the XIAO can't see.
+- **Power saving: off.** Otherwise the hotspot switches off when no device is connected.
+The laptop is always **192.168.137.1** on its own hotspot.
 
-If the XIAO can see the hotspot but "could not connect", **check its antenna is clicked on**
-and keep the phone close. If it still fails, set the phone hotspot's security to WPA2-Personal.
+**Give the XIAO the Wi-Fi details over USB** (the setup page can't see the laptop's hotspot,
+because joining the XIAO's network silences it):
+```powershell
+uv run python firmware/set_wifi.py
+```
+It asks for the hotspot name, the password (typed by you, not shown or kept) and Buddy's address
+(default `http://192.168.137.1:8765/xiaozhi/ota/`). It writes them into the XIAO's settings
+area and restarts it. To start completely fresh instead, erase that area and use the XIAO's own
+setup page (hotspot Xiaozhi-XXXX, http://192.168.4.1):
+```powershell
+~\.espressif\python_env\idf6.1_py3.11_env\Scripts\python.exe -m esptool --chip esp32s3 -p COM11 erase-region 0x9000 0x4000
+```
 
-The built-in OTA URL in `buddy.sdkconfig` is an old campus address. The bridge always tells the
-XIAO to connect back on whatever address it reached the laptop on, so only the OTA URL itself
-needs updating if the laptop's address on the hotspot changes.
+If the XIAO sees a network but "could not connect", **check its antenna is clicked on**.
 
 ## Talking to it
 
-1. Start Buddy's bridge on the laptop: `uv run python -m buddy --xiao --no-face`. Closing the
-   face window stops Buddy, and the XIAO is the face now. Windows treats the hotspot as a
-   Public network; Python is already allowed through the firewall there.
-2. Press the XIAO's BOOT button (or, once added, say "Hey Buddy") and speak.
-3. Until the amplifier and speaker arrive (Phase 6), Buddy answers through the laptop speakers.
-   Follow-ups work for 8 s after each reply, as on the laptop.
+1. Start Buddy's bridge on the laptop: `uv run python -m buddy --xiao --no-face`. It prints the
+   address the XIAO should use, and warns if the laptop's Mobile hotspot is off. (Closing the
+   face window stops Buddy, and the XIAO is the face now.)
+2. **Say "Jarvis"** (or press the XIAO's BOOT button), pause a moment, then speak.
+   English or Chinese both work.
+3. Follow-ups work for 8 s after each reply, as on the laptop. Then the XIAO goes back to
+   waiting for "Jarvis".
+4. Until the amplifier and speaker arrive (Phase 6), Buddy answers through the laptop speakers.
 
-**First live test, 5 Dec 2026: it worked.** Speech through the XIAO's microphone was transcribed
-accurately, follow-ups worked, and the first sound came 5.4-6.5 s after Kaylum stopped speaking.
-For now the screen shows XiaoZhi's emoji faces, not Buddy's own eyes.
+**The wake word is "Jarvis"**: Espressif's trained WakeNet model, running on the XIAO itself.
+- **First tried:** a custom "Hey Buddy", using Espressif's English speech-command model
+  (MultiNet 7). It scored about 0.1 confidence on Kaylum's voice and woke about once in six
+  tries, even with the microphone boosted 10x and the threshold halved.
+- **The microphone needs boosting:** without it, Kaylum's voice reached the XIAO at -29 dB
+  (loud parts). The board boosts it 10x (`AUDIO_MIC_GAIN`), giving about -18 to -24 dB.
+- **Wi-Fi is kept fully awake** (no power saving) and **the camera is not started yet**
+  (`CAMERA_ENABLED 0`). Both were tried while chasing the drop-outs; the real cause was the
+  phone hotspot.
+- **Flash layout:** Buddy has its own 8 MB layout (`partitions-buddy-8m.csv`): one 3.5 MB app
+  slot plus 4.4 MB of assets. It was needed for the custom wake-word model, and kept for room.
+
+**Live tests:**
+- **5 Dec 2026 (BOOT button, phone hotspot):** worked; first sound 5.4–6.5 s after speaking.
+- **6 Dec 2026 ("Jarvis", laptop hotspot):** four exchanges in a row (gold price, a misheard
+  "solver" that Buddy checked and queried, silver price, a silver fact). No stalls. First sound
+  about 9–10 s after speaking, which includes the 2 s wait to be sure you've finished.
+- The screen shows XiaoZhi's emoji faces for now, not Buddy's own eyes.
 
 `bench/fake_xiao.py` pretends to be the XIAO, to test the bridge without hardware.
 
