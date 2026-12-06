@@ -80,7 +80,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - Questions resembling an earlier one get a reminder to use new words.
     - Chinese questions get a reply-in-Chinese note.
     - The timestamp says the part of the day.
-    - A `user_pronouns` setting was added; Kaylum's is he/him, and `home_city` is your city, both in `config.local.yaml`.
+    - A `user_pronouns` setting was added, and `home_city` already existed; both go in your own `config.local.yaml`.
   - **Results, 24-question conversation:**
 
     | Measure | Old prompt | New prompt (last 2 runs) |
@@ -143,7 +143,7 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
 - **5 Dec 2026: Phase 5 started: Buddy's body on the XIAO** ([firmware/README.md](../firmware/README.md)).
   - **Hardware:** Kaylum has the Sense expansion board (microphone and camera).
   - **Firmware:**
-    - XiaoZhi 2.6.0, built with ESP-IDF 6.1 (installed in `~\esp`, about 3 GB, using Espressif's China mirror).
+    - XiaoZhi 2.6.0, built with ESP-IDF 6.1 (installed in `~\esp`, about 3 GB; Espressif's China mirror was used for the downloads).
     - Our own board, `firmware/buddy-xiao-s3-sense`: round GC9A01 display, PDM microphone, camera, BOOT button, LED, and the speaker pins planned for Phase 6.
     - XiaoZhi's build script only offers ESP's built-in wake words, so we build with `idf.py` and `firmware/buddy.sdkconfig`. The first build has no wake word: press BOOT to talk.
   - **Laptop:** `buddy/bridge.py` (`python -m buddy --xiao`) is Buddy's own server in XiaoZhi's protocol, with no XiaoZhi cloud account.
@@ -152,12 +152,12 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
     - Until Phase 6, Buddy's voice plays from the laptop speakers.
   - **Tests:** `bench/fake_xiao.py` (a pretend XIAO) passes end to end. `bench/test_listener.py`'s timings were widened for the 2 s pause; it passes.
   - **To do:** flash the real XIAO, then set up Wi-Fi, then a live conversation, then the "Hey Buddy" wake word on the XIAO (planned: XiaoZhi's custom wake word "hei ba di").
-  - **Known risk:** the laptop is on a private network. If that network keeps devices apart (common on campus or office Wi-Fi), the XIAO can't reach the laptop.
+  - **Known risk:** the laptop was on a private 172.x address. If that network keeps devices apart (common on campus or office Wi-Fi), the XIAO can't reach the laptop.
 - **5 Dec 2026: First conversation through the XIAO.**
   - **Build problems solved:**
     - Windows Defender scanning slowed the build to a crawl. Kaylum added folder exclusions.
     - The space in "Desktop Bot" broke the link step, so XiaoZhi now lives in `~\esp\xiaozhi-esp32`.
-  - **Network:** campus Wi-Fi blocks device-to-device traffic, as feared. Kaylum's phone hotspot (2.4 GHz) works for both the laptop and the XIAO. The bridge now hands the XIAO the address it was reached on, so a changing laptop address doesn't break the connection.
+  - **Network:** the campus Wi-Fi blocks device-to-device traffic, as feared. A phone hotspot (2.4 GHz) works for both the laptop and the XIAO. The bridge now hands the XIAO the address it was reached on, so a changing laptop address doesn't break the connection.
   - **Live test:**
     - The round display, the Sense microphone, Wi-Fi setup, BOOT-to-talk and follow-ups all work.
     - Transcription was accurate, and the first sound came 5.4–6.5 s after Kaylum stopped speaking.
@@ -351,7 +351,7 @@ Each phase has a test that proves it works. A phase is done only when its test p
 | 3 | **Tools and web** | `web_search`, `read_page`, `get_weather`, `get_time`. Only these allowed tools, never a command line | It correctly answers "What's the weather in [your city] tomorrow?" and a question about something from this week's news, citing what it found |
 | 4 | **Hands-free** | Wake word + voice detector replace the key, using the turn-taking timings in RESEARCH.md. A filter for Whisper's made-up phrases on silence | Wake word → question → answer with no keyboard. Fewer than 1 false wake-up per hour with normal room noise |
 | 5 | **Body v1: face, eye and ears** (parts you have) | XiaoZhi firmware on the XIAO with a custom board definition: the PDM microphone, the round display and the camera. Our laptop server speaks XiaoZhi's protocol. The firmware handles Wi-Fi setup from your phone, wake word and faces. Laptop speakers still do the talking | Say the wake word to the XIAO and the laptop answers. The face changes state and mood within about 0.2 seconds. "What am I holding?" takes a photo and the model describes it (slow on this CPU, but it works) |
-| 6 | **Body v2: mouth and battery** (needs the amplifier and speaker) | Add the MAX98357A and speaker to the board definition. Battery on the XIAO's pads | A full conversation with the laptop's microphone and speakers off, running on battery | A full conversation with the laptop's microphone muted, running on battery |
+| 6 | **Body v2: mouth and battery** (needs the amplifier and speaker) | Add the MAX98357A and speaker to the board definition. Battery on the XIAO's pads | A full conversation with the laptop's microphone and speakers off, running on battery |
 | 7 | **Polish** | Long-term memory (a small local file of facts about you), interrupting it by voice (needs echo cancellation), choice of voice, over-the-air firmware updates, a 3D-printed case (Jarvis and Stack-chan publish cases to start from). Optional: show Claude Code permission prompts through Claude Desktop's Hardware Buddy API | Up to you |
 
 ## Planned project layout
@@ -366,12 +366,15 @@ Desktop Bot/
 │   ├── llm.py              Ollama chat, personality, memory and emotion tags
 │   ├── tts.py              Kokoro (or Piper), chunking and playback
 │   ├── face_sim.py         Face window on the laptop, for testing before the hardware
-│   ├── bridge.py           (Phase 5) WebSocket server for the ESP32, XiaoZhi message format
-│   └── tools/              (Phase 3) web_search, read_page, weather, time, memory
+│   ├── listen.py, wake.py, turn.py   Hands-free listening: wake word, pauses, turn-taking (Phase 4)
+│   ├── bridge.py           (Phase 5) WebSocket server for the XIAO, XiaoZhi message format
+│   ├── camera.py           (Phase 5) Photos from the XIAO
+│   └── tools.py            (Phase 3) web_search, news, read_page, weather, time, price, camera
 ├── firmware/
 │   ├── display_test/       Round display test sketch (passed 4 Dec 2026)
-│   └── xiao_sense_board/   (Phase 5) XiaoZhi custom board definition for the XIAO ESP32-S3 Sense
-├── bench/                  Phase 1 benchmark scripts
+│   └── buddy-xiao-s3-sense/   (Phase 5) XiaoZhi board definition for the XIAO ESP32-S3 Sense
+├── bench/                  Benchmarks (Phase 1) and tests
+├── scripts/                download_models.py: fetches the models into models/
 ├── models/                 Downloaded voice/wake-word models (not committed)
 └── docs/
     ├── PLAN.md             This file

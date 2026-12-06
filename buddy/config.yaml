@@ -1,7 +1,8 @@
 # Buddy settings. To change something just for yourself without editing this
 # file, put the same keys in buddy/config.local.yaml; they override these.
 
-user_name: Kaylum
+# What Buddy calls you. Set it in buddy/config.local.yaml; empty means "your human".
+user_name: ""
 # How Buddy should refer to you when talking about you, e.g. "he/him", "she/her" or "they/them".
 # Left empty, Buddy uses your name instead (small models otherwise guess, sometimes wrongly).
 user_pronouns: ""

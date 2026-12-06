@@ -37,7 +37,23 @@ uv sync
 uv run python -m buddy
 ```
 
-The speech and voice model files are large and are not in the repo (`models/` is git-ignored). Downloading them is not scripted yet, so a fresh checkout needs them placed under `models/`. The paths are listed in [buddy/config.yaml](buddy/config.yaml).
+Download the speech models (about 200 MB; they are too big for git and go in `models/`):
+
+```powershell
+uv run python scripts/download_models.py             # English
+uv run python scripts/download_models.py --chinese   # also Chinese (then see buddy/README.md)
+```
+
+The Parakeet speech-to-text model downloads itself the first time Buddy starts.
+
+Put your own name, pronouns and home city in `buddy/config.local.yaml` (git-ignored):
+
+```yaml
+user_name: Alex
+user_pronouns: they/them
+tools:
+  home_city: London
+```
 
 Other modes, settings and the full list of what Buddy can do are in [buddy/README.md](buddy/README.md).
 
@@ -52,8 +68,9 @@ The XIAO firmware, wiring and Wi-Fi setup are in [firmware/README.md](firmware/R
 | `buddy/` | The laptop program: listening, thinking, speaking, tools and the face |
 | `firmware/` | The XIAO board definition, build script and first display test |
 | `bench/` | Benchmarks and tests for each stage of the pipeline |
+| `scripts/` | `download_models.py`, which fetches the models |
 | `docs/` | [PLAN.md](docs/PLAN.md) (design and progress log), [RESEARCH.md](docs/RESEARCH.md), [benchmarks.md](docs/benchmarks.md) |
 
-## Personal settings
+## Licence and credits
 
-Put your own values (name, pronouns, home city) in `buddy/config.local.yaml`. It overrides `buddy/config.yaml` and is git-ignored.
+[MIT](LICENSE). Built on other people's work: [XiaoZhi](https://github.com/78/xiaozhi-esp32) (MIT, the XIAO firmware), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [onnx-asr](https://github.com/istupakov/onnx-asr) with NVIDIA Parakeet, [Ollama](https://ollama.com) with Qwen3.5, and Silero VAD. Each model keeps its own licence, so check them before using Buddy commercially. The design notes in [docs/RESEARCH.md](docs/RESEARCH.md) credit the projects that shaped it.

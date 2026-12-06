@@ -19,22 +19,22 @@ Sense board's microphone. The laptop does the thinking, through Buddy's bridge
    `release/v6.1` branch. It's installed in `~\esp\esp-idf`, with its tools in
    `~\.espressif`, about 3 GB in all. Installed with:
    ```powershell
-   git clone -b release/v6.1 --depth 1 --recursive --shallow-submodules https://github.com/espressif/esp-idf.git ~\esp\esp-idf
+   git clone -b release/v6.1 --depth 1 --recursive --shallow-submodules https://github.com/espressif/esp-idf.git $env:USERPROFILE\esp\esp-idf
    ```
    then `install.ps1 esp32s3`, run with Python 3.11 first on PATH and
    `IDF_GITHUB_ASSETS=dl.espressif.cn/github_assets` (Espressif's China mirror).
 2. **XiaoZhi's source**, cloned outside the project (not in our git):
    ```powershell
-   git clone -b v2.6.0 --depth 1 https://github.com/78/xiaozhi-esp32.git ~\esp\xiaozhi-esp32
+   git clone -b v2.6.0 --depth 1 https://github.com/78/xiaozhi-esp32.git $env:USERPROFILE\esp\xiaozhi-esp32
    ```
    It must be in a folder **without spaces**: from "Desktop Bot" the final link step failed
    ("cannot find Bot/firmware/..."), because one audio library passes its path unquoted.
 3. **Windows Defender exclusion.** Without it, Defender used about half the CPU scanning every
    compiler file and the build crawled. Kaylum ran, in an administrator PowerShell:
    ```powershell
-   Add-MpPreference -ExclusionPath "~\esp","~\.espressif","firmware\xiaozhi-esp32"
+   Add-MpPreference -ExclusionPath "$env:USERPROFILE\esp","$env:USERPROFILE\.espressif"
    ```
-   (The third folder is no longer used.) Undo with `Remove-MpPreference` and the same paths.
+   Undo with `Remove-MpPreference` and the same paths.
    The first full build took about 20 minutes, and the libraries download about 760 MB.
 
 ## Build and flash
@@ -72,7 +72,7 @@ It asks for the hotspot name, the password (typed by you, not shown or kept) and
 area and restarts it. To start completely fresh instead, erase that area and use the XIAO's own
 setup page (hotspot Xiaozhi-XXXX, http://192.168.4.1):
 ```powershell
-~\.espressif\python_env\idf6.1_py3.11_env\Scripts\python.exe -m esptool --chip esp32s3 -p COM11 erase-region 0x9000 0x4000
+$env:USERPROFILE\.espressif\python_env\idf6.1_py3.11_env\Scripts\python.exe -m esptool --chip esp32s3 -p COM11 erase-region 0x9000 0x4000
 ```
 
 If the XIAO sees a network but "could not connect", **check its antenna is clicked on**.

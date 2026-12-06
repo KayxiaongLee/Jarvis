@@ -3,8 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File firmware\build.ps1             # build only
 #   powershell -ExecutionPolicy Bypass -File firmware\build.ps1 -Port COM11 # build and flash
 #
-# Needs ESP-IDF 6.1 in ~\esp\esp-idf (see firmware/README.md) and the XiaoZhi
-# source in ~\esp\xiaozhi-esp32. Settings: firmware\buddy.sdkconfig.
+# Needs ESP-IDF 6.1 in %USERPROFILE%\esp\esp-idf (see firmware/README.md) and the XiaoZhi
+# source in %USERPROFILE%\esp\xiaozhi-esp32. Settings: firmware\buddy.sdkconfig.
 param([string]$Port = "", [switch]$Clean)
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

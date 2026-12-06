@@ -11,8 +11,8 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/buddy-8m.csv"
 # English menus and messages on the screen.
 CONFIG_LANGUAGE_EN_US=y
 
-# Where the XIAO asks for its server: Buddy's bridge on this laptop (buddy/bridge.py), here its
-# address on Kaylum's phone hotspot. An address typed into the XIAO's Wi-Fi setup page
+# Where the XIAO asks for its server: Buddy's bridge on this laptop (buddy/bridge.py), here the
+# default address of the laptop's own Mobile hotspot. An address typed into the XIAO's Wi-Fi setup page
 # (advanced settings) is saved on the XIAO and takes precedence over this one.
 CONFIG_OTA_URL="http://192.168.137.1:8765/xiaozhi/ota/"
 

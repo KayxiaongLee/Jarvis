@@ -16,7 +16,7 @@ Run these from the project folder (`Desktop Bot`).
 
 | Command | What it does |
 |---|---|
-| `uv run python -m buddy` | **Talk.** Say **"Hey Buddy"** (or **"你好巴迪"**), then your question. Or hold **Right Ctrl**, speak, let go |
+| `uv run python -m buddy` | **Talk.** Say **"Hey Buddy"**, then your question. Or hold **Right Ctrl**, speak, let go |
 | `uv run python -m buddy --text` | Type instead of talking. Replies are still spoken |
 | `uv run python -m buddy --text --mute` | Type, and read the replies instead of hearing them |
 | `uv run python -m buddy say "Hello!"` | Say one sentence in Buddy's voice |
@@ -43,7 +43,7 @@ At start-up Buddy loads for 20–35 seconds, then says hello. The hello isn't ju
 **No lost words.** The wake word is spotted 0.3–0.5 s after you finish saying it. Buddy keeps the last 0.6 s of audio, so a question said straight after "Hey Buddy" keeps its first words. Before this fix, "Hey Buddy, what's the weather in London tomorrow?" arrived as "the weather in London tomorrow", and a short "Hey Buddy, what time is it?" was lost completely. A leftover "Hey Buddy" or "Buddy," at the start of what was heard is removed. If a recording held only "Hey Buddy", Buddy keeps listening for the question instead of answering it.
 
 **How well it works (tested on 5 Dec 2026):**
-- "Hey Buddy" was heard in 38 of 40 clips spoken by six different synthetic voices. "你好巴迪" was heard in 4 of 4.
+- "Hey Buddy" was heard in 38 of 40 clips spoken by six different synthetic voices. "你好巴迪" (when Chinese is on) was heard in 4 of 4.
 - Sound-alikes didn't wake it: "my buddy", "somebody", "Betty bought a bit of butter", "hey Siri" and others.
 - **Zero false wake-ups in 64 minutes of a real recorded presentation.**
 - Kaylum's live test through the laptop microphone worked. His recorded "Hey, buddy, what's the weather going to be like tomorrow afternoon?" comes through as the complete question.
@@ -129,18 +129,17 @@ uv run python -m buddy.face_sim
 
 ## Chinese
 
-> **On.** It was switched off on 5 Dec 2026, pending review by a Chinese speaker, and back on
-> at Kaylum's request on 6 Dec. The XIAO's wake word is always "Jarvis"; once awake, it
-> understands and answers Chinese too.
->
-> To switch it off, in `buddy/config.yaml`:
-> - set `stt: chinese: false` and `tts: chinese: false`;
-> - remove `"你好巴迪"` from `wake: phrases`.
->
+> **Off by default** (it was switched off on 5 Dec 2026 until a Chinese speaker can review it).
 > While it's off, the Chinese speech recogniser and voice don't load, "你好巴迪" doesn't wake
 > Buddy, and Buddy answers any Chinese message in English, saying it only speaks English for now.
 >
-> Everything below describes how it works when on.
+> To switch it on:
+> - download the Chinese models: `uv run python scripts/download_models.py --chinese`;
+> - in `buddy/config.local.yaml`, set `stt: chinese: true` and `tts: chinese: true`;
+> - add `"你好巴迪"` back to `wake: phrases`.
+>
+> The XIAO's wake word is always "Jarvis"; once awake, it understands and answers Chinese
+> too when this is on. Everything below describes how it works when on.
 
 Buddy understands and speaks Mandarin Chinese as well as English. Talk to it in Chinese and it answers in Chinese. Ask in English for something "in Chinese for my friend" and it switches for that reply.
 
@@ -154,7 +153,7 @@ Buddy understands and speaks Mandarin Chinese as well as English. Talk to it in 
 - **Names:** in Chinese, Buddy writes "Kaylum" in English letters and calls itself 巴迪, as in the wake word. Without this rule it made up a different Chinese spelling of Kaylum each time. Chinese questions also get a short "please answer in Chinese" note, because the long English personality otherwise pulled half of the replies into English.
 - **Chinese place names** work for weather (北京, 上海), as do 明天 and 后天.
 - **Use the fp16 Chinese model, not the int8 one.** The int8 version took 23 s to make 4 s of speech on this laptop; fp16 takes 2.4 s.
-- **Turn Chinese off** with `stt: chinese: false` and `tts: chinese: false`. Start-up is then about 15 s quicker.
+- **Chinese off** (the default) makes start-up about 15 s quicker.
 
 ## Personality
 
