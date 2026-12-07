@@ -1,0 +1,374 @@
+{
+ "rest_collisions": [],
+ "printed_parts": {
+  "Base tray": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 57181,
+   "size_mm": [
+    144.0,
+    133.8,
+    30.0
+   ],
+   "mass_g_est": 61.7
+  },
+  "Inner deck": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 20008,
+   "size_mm": [
+    125.6,
+    110.0,
+    2.0
+   ],
+   "mass_g_est": 21.6
+  },
+  "Dome": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 30775,
+   "size_mm": [
+    130.3,
+    114.3,
+    39.0
+   ],
+   "mass_g_est": 33.2
+  },
+  "Camera pod": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 4440,
+   "size_mm": [
+    28.0,
+    24.0,
+    28.6
+   ],
+   "mass_g_est": 4.8
+  },
+  "Hip housing 0": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11044,
+   "size_mm": [
+    75.0,
+    27.2,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 0": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    64.0,
+    26.6,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 0": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    43.5,
+    8.0,
+    72.5
+   ],
+   "mass_g_est": 10.7
+  },
+  "Hip housing 1": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11044,
+   "size_mm": [
+    59.2,
+    76.7,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 1": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    51.3,
+    65.0,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 1": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    28.7,
+    41.7,
+    72.4
+   ],
+   "mass_g_est": 10.7
+  },
+  "Hip housing 2": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11045,
+   "size_mm": [
+    59.2,
+    76.7,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 2": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    51.3,
+    65.0,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 2": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    28.7,
+    41.7,
+    72.4
+   ],
+   "mass_g_est": 10.7
+  },
+  "Hip housing 3": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11045,
+   "size_mm": [
+    75.0,
+    27.2,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 3": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    64.0,
+    26.6,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 3": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    43.5,
+    8.0,
+    72.5
+   ],
+   "mass_g_est": 10.7
+  },
+  "Hip housing 4": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11044,
+   "size_mm": [
+    59.2,
+    76.7,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 4": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    51.3,
+    65.0,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 4": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    28.7,
+    41.7,
+    72.4
+   ],
+   "mass_g_est": 10.7
+  },
+  "Hip housing 5": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 11045,
+   "size_mm": [
+    59.2,
+    76.7,
+    32.4
+   ],
+   "mass_g_est": 11.9
+  },
+  "Knee housing 5": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 12190,
+   "size_mm": [
+    51.3,
+    65.0,
+    34.0
+   ],
+   "mass_g_est": 13.2
+  },
+  "Claw 5": {
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9907,
+   "size_mm": [
+    28.7,
+    41.7,
+    72.4
+   ],
+   "mass_g_est": 10.7
+  }
+ },
+ "printed_count": 22,
+ "printed_mass_g_est": 336,
+ "mass_g_est": 806,
+ "cog_mm": [
+  0.4,
+  0.8,
+  62.1
+ ],
+ "feet_mm": {
+  "0": [
+   163.0,
+   9.2,
+   0.6
+  ],
+  "1": [
+   73.5,
+   145.8,
+   0.6
+  ],
+  "2": [
+   -89.5,
+   136.6,
+   0.6
+  ],
+  "3": [
+   -163.0,
+   -9.2,
+   0.6
+  ],
+  "4": [
+   -73.5,
+   -145.8,
+   0.6
+  ],
+  "5": [
+   89.5,
+   -136.6,
+   0.6
+  ]
+ },
+ "cog_margin_to_tripod_edge_mm": {
+  "tripod_A": 80.7,
+  "tripod_B": 81.1
+ },
+ "span_mm": {
+  "x": 326.0,
+  "y": 291.5
+ },
+ "height_mm": 175.0,
+ "height_without_antenna_mm": 145.0,
+ "overall_printed_footprint_mm": {
+  "x": 335.1,
+  "y": 307.0
+ },
+ "servo_load_kgcm_standing_3_legs": {
+  "femur": 1.83,
+  "tibia": 0.7
+ },
+ "servo_load_kgcm_if_2_legs_carry": {
+  "femur": 2.74,
+  "tibia": 1.05
+ },
+ "components_overhanging_the_body_outline": [],
+ "belly_clearance_over_30mm_book_mm": 15.0,
+ "range_of_motion": {
+  "leg0_coxa": {
+   "tested": [
+    -20,
+    20
+   ],
+   "bad_angles": []
+  },
+  "leg0_femur": {
+   "tested": [
+    -30,
+    40
+   ],
+   "bad_angles": []
+  },
+  "leg0_tibia": {
+   "tested": [
+    -40,
+    40
+   ],
+   "bad_angles": []
+  },
+  "leg1_coxa": {
+   "tested": [
+    -20,
+    20
+   ],
+   "bad_angles": []
+  },
+  "leg1_femur": {
+   "tested": [
+    -30,
+    40
+   ],
+   "bad_angles": []
+  },
+  "leg1_tibia": {
+   "tested": [
+    -40,
+    40
+   ],
+   "bad_angles": []
+  },
+  "coxa_all_same_way": {
+   "tested": [
+    -20,
+    20
+   ],
+   "bad_angles": []
+  },
+  "coxa_tripods_opposed": {
+   "tested": [
+    -20,
+    20
+   ],
+   "bad_angles": []
+  }
+ },
+ "step_pose": {
+  "front_feet_mm": [
+   [
+    47.6,
+    156.1,
+    32.0
+   ],
+   [
+    -65.3,
+    151.3,
+    32.0
+   ]
+  ],
+  "collisions": []
+ },
+ "stl_files": 22,
+ "renders": [
+  "hexapod_3q.png",
+  "hexapod_low.png",
+  "hexapod_front.png",
+  "hexapod_side.png",
+  "hexapod_top.png",
+  "hexapod_inside_dome.png",
+  "hexapod_inside_tray.png",
+  "hexapod_step_pose.png",
+  "hexapod_walk_pose.png"
+ ]
+}

@@ -324,7 +324,7 @@ The only thing missing is a speaker. Body v1 and body v2 now both run on this on
 | Small speaker, 4 Ω or 8 Ω, about 2 to 3 W, 28 to 40 mm | The buddy's mouth |
 | Slide switch, and a JST connector for the battery (optional) | Power on/off. A connector lets you unplug the battery without desoldering |
 
-All three are cheap and common on Taobao. **Optional now:** a USB microphone or headset for Phases 1 to 4. The laptop's built-in microphone picks up fan noise, which hurts accuracy. Try without one first.
+All three are cheap and common. **Optional now:** a USB microphone or headset for Phases 1 to 4. The laptop's built-in microphone picks up fan noise, which hurts accuracy. Try without one first.
 
 ### Pin plan (display confirmed: 1.28" GC9A01, 240×240, 7 pins)
 

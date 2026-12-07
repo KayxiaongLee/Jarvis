@@ -25,6 +25,9 @@ bench/snaps/
 # A spare test clip kept on disk only (not used by any script).
 bench/clips/zh_question.wav
 
+# Blender's automatic backup of the body model (cad/jarvis_body.blend1).
+*.blend1
+
 # Secrets and local settings, in case any are ever created.
 .env
 .env.*
