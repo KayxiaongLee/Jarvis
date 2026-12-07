@@ -72,7 +72,7 @@ Printing: about 340 g of PETG in total (estimate, counting 85 % of the model's v
 |---|---|---|---|
 | Silicone wire, 26 AWG for power and 28–30 AWG for signals | a few metres | Buy. Not checked in the shortlist (about ¥3–20) | Connects everything. Soft silicone wire survives the legs' movement |
 | Heat-shrink tubing | 1 set | Buy. Not checked in the shortlist (about ¥9) | Insulates the solder joints |
-| Screws and nuts | **Not yet counted** | Buy. The model doesn't show fasteners yet | M2 self-tapping screws for the servo tabs and the leg plates, and M3 screws for the plates and standoffs. My rough guess is about 100 M2 and 20 M3, but that is not worked out |
+| Screws and nuts | about 36 + 72 M2, about 8 M3 | Buy. Not checked in the shortlist | **M2 self-tapping screws, 5–8 mm:** 2 per servo for its mounting flange (36), and 4 per horn to bolt it to its part (72, though the servos' own bags usually include some). **M3 screws, 8–10 mm:** 2 per standoff (8). These counts are my estimates from the model; the holes are modelled (1.8 mm pilots for M2, 3.4 mm clearance for M3) but the screw lengths are not checked |
 | Double-sided foam tape or hook-and-loop strips | 1 | Buy. Not in the shortlist | Holds the boards, cells and speaker in place. The model has no screw posts for them yet |
 | Silicone grip pads or TPU filament | 1 sheet | Buy. Not checked in the shortlist (about ¥3) | Stops the blade tips slipping on a smooth desk |
 | PETG filament, matte black | about 0.5 kg with spares and failed prints | Have or buy | The printed parts (about 0.34 kg of plastic) |

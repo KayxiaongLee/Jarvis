@@ -3,13 +3,13 @@
  "printed_parts": {
   "Lower plate": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 28239,
+   "volume_mm3": 24258,
    "size_mm": [
-    116.3,
+    119.7,
     107.4,
     3.0
    ],
-   "mass_g_est": 30.5
+   "mass_g_est": 26.2
   },
   "Top plate": {
    "nonmanifold_edges": 0,
@@ -23,43 +23,43 @@
   },
   "Standoff 1": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1590,
+   "volume_mm3": 1425,
    "size_mm": [
     8.0,
     8.0,
     32.0
    ],
-   "mass_g_est": 1.7
+   "mass_g_est": 1.5
   },
   "Standoff 2": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1590,
+   "volume_mm3": 1425,
    "size_mm": [
     8.0,
     8.0,
     32.0
    ],
-   "mass_g_est": 1.7
+   "mass_g_est": 1.5
   },
   "Standoff 3": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1590,
+   "volume_mm3": 1425,
    "size_mm": [
     8.0,
     8.0,
     32.0
    ],
-   "mass_g_est": 1.7
+   "mass_g_est": 1.5
   },
   "Standoff 4": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1590,
+   "volume_mm3": 1425,
    "size_mm": [
     8.0,
     8.0,
     32.0
    ],
-   "mass_g_est": 1.7
+   "mass_g_est": 1.5
   },
   "Display bezel": {
    "nonmanifold_edges": 0,
@@ -93,27 +93,27 @@
   },
   "Hip bracket 0": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    53.0,
+    70.0,
     29.3,
-    36.4
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 0": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    62.0,
+    82.0,
     3.0,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 0": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     32.4,
     3.0,
@@ -123,27 +123,27 @@
   },
   "Hip bracket 1": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    51.9,
-    60.5,
-    36.4
+    60.4,
+    75.3,
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 1": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    33.6,
-    55.2,
+    43.6,
+    72.5,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 1": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     18.8,
     29.5,
@@ -153,27 +153,27 @@
   },
   "Hip bracket 2": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    51.9,
-    60.5,
-    36.4
+    60.4,
+    75.3,
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 2": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    33.6,
-    55.2,
+    43.6,
+    72.5,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 2": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     18.8,
     29.5,
@@ -183,27 +183,27 @@
   },
   "Hip bracket 3": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    53.0,
+    70.0,
     29.3,
-    36.4
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 3": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    62.0,
+    82.0,
     3.0,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 3": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     32.4,
     3.0,
@@ -213,27 +213,27 @@
   },
   "Hip bracket 4": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    51.9,
-    60.5,
-    36.4
+    60.4,
+    75.3,
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 4": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    33.6,
-    55.2,
+    43.6,
+    72.5,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 4": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     18.8,
     29.5,
@@ -243,27 +243,27 @@
   },
   "Hip bracket 5": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 10062,
+   "volume_mm3": 13584,
    "size_mm": [
-    51.9,
-    60.5,
-    36.4
+    60.4,
+    75.3,
+    40.8
    ],
-   "mass_g_est": 10.9
+   "mass_g_est": 14.7
   },
   "Femur plate 5": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 5586,
+   "volume_mm3": 6799,
    "size_mm": [
-    33.6,
-    55.2,
+    43.6,
+    72.5,
     64.0
    ],
-   "mass_g_est": 6.0
+   "mass_g_est": 7.3
   },
   "Blade 5": {
    "nonmanifold_edges": 0,
-   "volume_mm3": 1887,
+   "volume_mm3": 1859,
    "size_mm": [
     18.8,
     29.5,
@@ -273,61 +273,61 @@
   }
  },
  "printed_count": 27,
- "printed_mass_g_est": 193,
- "mass_g_est": 663,
+ "printed_mass_g_est": 218,
+ "mass_g_est": 688,
  "cog_mm": [
   -0.3,
-  2.8,
-  61.4
+  3.6,
+  58.9
  ],
  "feet_mm": {
   "0": [
    148.0,
-   31.6,
+   40.7,
    0.6
   ],
   "1": [
-   46.6,
-   144.0,
+   109.2,
+   107.8,
    0.6
   ],
   "2": [
-   -46.6,
-   144.0,
+   -109.2,
+   107.8,
    0.6
   ],
   "3": [
    -148.0,
-   31.6,
+   40.7,
    0.6
   ],
   "4": [
-   -46.6,
-   -144.0,
+   -109.2,
+   -107.8,
    0.6
   ],
   "5": [
-   46.6,
-   -144.0,
+   109.2,
+   -107.8,
    0.6
   ]
  },
  "cog_margin_to_tripod_edge_mm": {
-  "tripod_A": 46.3,
-  "tripod_B": 46.9
+  "tripod_A": 42.0,
+  "tripod_B": 41.7
  },
  "span_mm": {
   "x": 296.0,
-  "y": 288.0
+  "y": 215.7
  },
  "height_mm": 145.6,
  "servo_load_kgcm_standing_3_legs": {
-  "femur": 1.5,
-  "tibia": 0.57
+  "femur": 1.56,
+  "tibia": 0.6
  },
  "servo_load_kgcm_if_2_legs_carry": {
-  "femur": 2.25,
-  "tibia": 0.86
+  "femur": 2.34,
+  "tibia": 0.89
  },
  "components_overhanging_the_plate_outline": [
   "Laser sensor VL53L0X",
@@ -337,8 +337,8 @@
  "range_of_motion": {
   "leg0_coxa": {
    "tested": [
-    -20,
-    20
+    -15,
+    15
    ],
    "bad_angles": []
   },
@@ -358,8 +358,8 @@
   },
   "leg1_coxa": {
    "tested": [
-    -20,
-    20
+    -15,
+    15
    ],
    "bad_angles": []
   },
@@ -379,15 +379,15 @@
   },
   "coxa_all_same_way": {
    "tested": [
-    -20,
-    20
+    -15,
+    15
    ],
    "bad_angles": []
   },
   "coxa_tripods_opposed": {
    "tested": [
-    -20,
-    20
+    -15,
+    15
    ],
    "bad_angles": []
   }
@@ -395,19 +395,273 @@
  "step_pose": {
   "front_feet_mm": [
    [
-    13.8,
-    146.3,
+    81.8,
+    135.0,
     32.0
    ],
    [
-    -13.8,
-    146.3,
+    -81.8,
+    135.0,
     32.0
    ]
   ],
   "collisions": []
  },
  "stl_files": 27,
+ "print_ready": {
+  "lower_plate.stl": {
+   "size_mm": [
+    119.7,
+    107.5,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "top_plate.stl": {
+   "size_mm": [
+    119.7,
+    107.4,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "standoff_1.stl": {
+   "size_mm": [
+    8.0,
+    8.0,
+    32.0
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "standoff_2.stl": {
+   "size_mm": [
+    8.0,
+    8.0,
+    32.0
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "standoff_3.stl": {
+   "size_mm": [
+    8.0,
+    8.0,
+    32.0
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "standoff_4.stl": {
+   "size_mm": [
+    8.0,
+    8.0,
+    32.0
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "display_bezel.stl": {
+   "size_mm": [
+    42.0,
+    42.0,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "display_stand.stl": {
+   "size_mm": [
+    30.0,
+    8.0,
+    4.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "xiao_tower.stl": {
+   "size_mm": [
+    18.8,
+    10.5,
+    41.3
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_0.stl": {
+   "size_mm": [
+    70.0,
+    29.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_0.stl": {
+   "size_mm": [
+    86.9,
+    60.9,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_0.stl": {
+   "size_mm": [
+    70.2,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_1.stl": {
+   "size_mm": [
+    60.4,
+    75.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_1.stl": {
+   "size_mm": [
+    86.8,
+    60.9,
+    3.1
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_1.stl": {
+   "size_mm": [
+    70.2,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_2.stl": {
+   "size_mm": [
+    60.4,
+    75.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_2.stl": {
+   "size_mm": [
+    86.8,
+    60.9,
+    3.1
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_2.stl": {
+   "size_mm": [
+    70.2,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_3.stl": {
+   "size_mm": [
+    70.0,
+    29.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_3.stl": {
+   "size_mm": [
+    86.9,
+    60.9,
+    3.1
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_3.stl": {
+   "size_mm": [
+    70.2,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_4.stl": {
+   "size_mm": [
+    60.4,
+    75.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_4.stl": {
+   "size_mm": [
+    86.8,
+    60.9,
+    3.1
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_4.stl": {
+   "size_mm": [
+    70.1,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "hip_bracket_5.stl": {
+   "size_mm": [
+    60.4,
+    75.3,
+    40.8
+   ],
+   "orientation": "as assembled (base down)",
+   "fits_h2s_bed": true
+  },
+  "femur_plate_5.stl": {
+   "size_mm": [
+    86.8,
+    60.9,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "blade_5.stl": {
+   "size_mm": [
+    70.2,
+    21.3,
+    3.0
+   ],
+   "orientation": "laid flat (thin direction up)",
+   "fits_h2s_bed": true
+  },
+  "00_servo_fit_test_coupon.stl": {
+   "size_mm": [
+    132.0,
+    76.0,
+    3.0
+   ],
+   "orientation": "flat",
+   "fits_h2s_bed": true
+  }
+ },
  "renders": [
   "hexapod_open_3q.png",
   "hexapod_open_front.png",

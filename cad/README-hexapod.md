@@ -8,7 +8,7 @@ There are two stages, each with its own script, model, STL folder, renders and r
 |---|---|---|
 | Script | `build_jarvis_hexapod_open.py` | `build_jarvis_hexapod_enclosed.py` |
 | Model | `jarvis_hexapod_open.blend` | `jarvis_hexapod_enclosed.blend` |
-| STL files | `hexapod_open_stl/` (27) | `hexapod_enclosed_stl/` (22) |
+| STL files | `hexapod_open_stl/` (27, assembled position) and `hexapod_open_print/` (27 parts lying flat, ready for Bambu Studio, plus a fit-test coupon) | `hexapod_enclosed_stl/` (22) |
 | Renders | `hexapod_open_renders/` | `hexapod_enclosed_renders/` |
 | Check report | `hexapod_open_check_report.json` | `hexapod_enclosed_check_report.json` |
 | Look | Flat plates, flat-plate legs, every servo exposed | Closed hexagonal tray under a faceted dome, boxy leg housings, thick claws |
@@ -36,7 +36,7 @@ From the project folder:
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python cad/build_jarvis_hexapod_open.py -- --out cad/jarvis_hexapod_open.blend --check --report cad/hexapod_open_check_report.json --stl cad/hexapod_open_stl --render cad/hexapod_open_renders
 ```
 
-The checks, STL export and renders make the build slower. Leave out `--check`, `--stl` and `--render` for a quick rebuild.
+Add `--print cad/hexapod_open_print` to export the print-ready files (stage 1 only). The checks, STL export and renders make the build slower. Leave out `--check`, `--stl` and `--render` for a quick rebuild.
 
 ## What the checks test
 

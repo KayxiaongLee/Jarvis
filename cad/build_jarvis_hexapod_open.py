@@ -36,7 +36,7 @@ CELL = dict(r=9.25, len=65.0, nub=2.0)
 SPEAKER = dict(w=35.0, h=25.0, t=10.0)          # thickness not on the listing: 10 is a guess
 SERVO_BUCK = (51.0, 26.0, 16.0)                 # 6 V 5 A step-down board: size is a guess (not researched)
 LOGIC_BUCK = (23.0, 17.0, 8.0)                  # 5 V 1-2 A step-down board: size is a guess
-CHARGER_2S = (24.0, 30.0, 8.0)                  # 2S USB-C charger and protection board: size is a guess
+CHARGER_2S = (20.0, 30.0, 8.0)                  # 2S USB-C charger and protection board: size is a guess; it must be no wider than 20 mm to clear the front coxa servos
 AMP = (17.8, 19.4, 3.3)
 IMU = (20.0, 16.0, 2.0)
 SENSOR = (25.0, 10.7, 3.2)                      # VL53L0X (GY-530)
@@ -50,17 +50,26 @@ PLATE_T = 3.0
 LOW_Z = (45.0, 48.0)                # lower plate; its underside is the belly height
 TOP_Z = (78.0, 81.0)                # upper plate; the gap between the plates is 30 mm
 STANDOFF_R, STANDOFF_AT = 4.0, 52.0
-SHAFT_R = 58.0                      # coxa servo shaft, measured from the body centre
+SHAFT_R = 48.0                      # coxa servo shaft, measured from the body centre (both flange screws must land on the plate)
 FEMUR = (80.0, 52.0)                # femur axis (radius, height)
 TIBIA = (122.0, 60.0)               # tibia axis (radius, height)
 BLADE = ((122.0, 60.0), (152.0, 46.0), (148.0, 0.6))   # curved blade shin: Bezier control points (radius, height)
 BLADE_W0, BLADE_W1 = 15.0, 1.2      # blade width at the knee and at the tip
 SIDE_IN = 11.65                     # bracket side plates: inner face distance from the leg's centre line
 PL_T = 3.0                          # thickness of every flat leg plate
-FEM_FACE = SERVO["H"] / 2           # femur servo output face (distance from the centre line)
-F_T0 = 20.85                        # femur link plate: inner face
-B_T0 = 30.15                        # blade: inner face
-SWING = 20                          # coxa swing tested each way (degrees)
+COLLAR = SERVO["tab_from_face"]      # the servo case above its mounting flange (4.3 mm): it passes through the plate cutout
+SEAT = 0.03                         # air gap between a flange and the back of its plate
+FEM_FACE = SIDE_IN + COLLAR - SEAT  # femur servo output face: its flange sits on the back of the bracket's side plate
+F_T0 = FEM_FACE + 7.2 + HORN["t"] + 0.3        # femur link plate: inner face (just past the femur horn)
+TIB_FACE = F_T0 + COLLAR - SEAT     # tibia servo output face: its flange sits on the back of the femur link plate
+B_T0 = TIB_FACE + 7.2 + HORN["t"] + 0.3        # blade: inner face (just past the tibia horn)
+COXA_FACE_Z = LOW_Z[1] - COLLAR + SEAT   # coxa servo face: 1.3 mm below the lower plate
+BASE_Z0 = COXA_FACE_Z - 7.2 - HORN["t"] - 0.3 - PL_T  # hip bracket base: just under the coxa horn
+CLR = 0.3                           # clearance each side of a servo case in its cutout
+HOLE = dict(boss=6.6, screw=0.9, horn_center=1.75, horn_ring=0.9, horn_ring_r=7.0, m3_clear=1.7, m3_tap=1.3)   # hole radii (mm)
+TAB_L = (-SERVO["shaft_from_end"] - (SERVO["tab_span"] - SERVO["L"]) / 2 + 2.35,
+         SERVO["L"] - SERVO["shaft_from_end"] + (SERVO["tab_span"] - SERVO["L"]) / 2 - 2.35)   # flange screw holes along the case, from the shaft
+SWING = 15                          # coxa swing tested each way (degrees); 20 made neighbouring legs meet when the two tripods swing against each other
 ROM = dict(coxa=(-SWING, SWING), lift=(-30, 40), tibia=(-40, 40))   # for the motion check
 
 MASS = dict(MG90S=13.4, horn=1.0, xiao=12.0, display=8.0, pca=9.0, cell=46.0, speaker=8.0,
@@ -73,7 +82,7 @@ PRINT_DENSITY = 1.27e-3 * 0.85      # g per mm^3 of model volume: PETG; thin pla
 # ----------------------------------------------------------------------------------
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument("--out"); ap.add_argument("--stl"); ap.add_argument("--render")
+ap.add_argument("--out"); ap.add_argument("--stl"); ap.add_argument("--render"); ap.add_argument("--print", dest="print_dir")
 ap.add_argument("--report"); ap.add_argument("--check", action="store_true")
 ARGS = ap.parse_args(ARGV)
 
@@ -239,10 +248,13 @@ def leg_axes(k):
     th = radians(60 * k)
     u = Vector((cos(th), sin(th), 0))
     t = Vector((-sin(th), cos(th), 0))
-    # blades sit on the outboard side: front legs point forward, rear legs backward, middle legs forward.
-    # This keeps the robot mirror-symmetric left to right.
-    want_forward = (sin(th) > -0.1)
-    sgn = 1 if (t.y > 0) == want_forward else -1
+    # leg sides: the blade, knee plate and coxa servo's long side all point the same way along each leg.
+    # Front and rear legs point away from the body's centre line; middle legs point forward.
+    # That keeps the robot mirror-symmetric left to right and stops neighbouring legs meeting.
+    if abs(sin(th)) < 0.1:
+        sgn = 1 if t.y > 0 else -1
+    else:
+        sgn = 1 if t.x * cos(th) > 0 else -1
     return u, t * sgn, sgn
 
 
@@ -284,9 +296,9 @@ def servo(name, P, D, Ldir):
 cox, fem, tib = {}, {}, {}
 for k in K:
     u, t, _ = leg_axes(k)
-    cox[k] = servo(f"Coxa servo {k}", Vector((0, 0, LOW_Z[1] + 0.05)) + u * SHAFT_R, (0, 0, -1), -u)
+    cox[k] = servo(f"Coxa servo {k}", Vector((0, 0, COXA_FACE_Z)) + u * SHAFT_R, (0, 0, -1), t)
     fem[k] = servo(f"Femur servo {k}", LP(k, FEMUR[0], FEMUR[1], FEM_FACE), t, u)
-    tib[k] = servo(f"Tibia servo {k}", LP(k, TIBIA[0], TIBIA[1], F_T0 - 0.05), t, u)
+    tib[k] = servo(f"Tibia servo {k}", LP(k, TIBIA[0], TIBIA[1], TIB_FACE), t, u)
 
 # ----------------------------------------------------------------------------------
 # 5. Electronics (envelopes at nominal sizes)
@@ -373,24 +385,53 @@ def tri_cut(cx, cy, rad, rot_deg, z0, z1):
     return bm_prism(pts, (0, 0, z1 - z0))
 
 
+def hole_pts(cx, cy, z0, z1, rad, segs=20):
+    return bm_cyl(rad, (cx, cy, z0), (cx, cy, z1), segs)
+
+
+def horn_pattern_plane(k, r, z, t0, t1):
+    """Horn screw holes (centre + four) through a plate in leg k's radius-height plane, between t0 and t1."""
+    out = [lcyl_t(k, r, z, t0, t1, HOLE["horn_center"], 20)]
+    for a in (45, 135, 225, 315):
+        out.append(lcyl_t(k, r + HOLE["horn_ring_r"] * cos(radians(a)), z + HOLE["horn_ring_r"] * sin(radians(a)), t0, t1, HOLE["horn_ring"], 12))
+    return out
+
+
+def lcyl_t(k, r, z, t0, t1, rad, segs=32):
+    return bm_cyl(rad, tuple(LP(k, r, z, t0)), tuple(LP(k, r, z, t1)), segs)
+
+
+def rz_prism(k, r0, r1, z0, z1, t0, thick):
+    pts = [tuple(LP(k, r, z, t0)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))]
+    _, t, _ = leg_axes(k)
+    return bm_prism(pts, t * thick)
+
+
 # plates
 low_cuts = []
 for k in K:
-    u, _, _ = leg_axes(k)
+    u, t, _ = leg_axes(k)
     c = u * SHAFT_R
-    low_cuts.append(bm_cyl(6.6, (c.x, c.y, LOW_Z[0] - 1), (c.x, c.y, LOW_Z[1] + 1), 32))        # boss hole
-    s0, s1 = u * SHAFT_R, u * (SHAFT_R + 30)
-    tt = Vector((-u.y, u.x, 0)) * 6.6
-    low_cuts.append(bm_prism([(s0.x + tt.x, s0.y + tt.y, LOW_Z[0] - 1), (s1.x + tt.x, s1.y + tt.y, LOW_Z[0] - 1),
-                              (s1.x - tt.x, s1.y - tt.y, LOW_Z[0] - 1), (s0.x - tt.x, s0.y - tt.y, LOW_Z[0] - 1)],
-                             (0, 0, PLATE_T + 2)))             # open slot out to the edge
+    a0, a1 = -SERVO["shaft_from_end"] - CLR, SERVO["L"] - SERVO["shaft_from_end"] + CLR        # cutout for the servo case, along t
+    w = SERVO["W"] / 2 + CLR                                                                    # and across it, along u
+    corners = [c + t * a0 - u * w, c + t * a1 - u * w, c + t * a1 + u * w, c + t * a0 + u * w]
+    low_cuts.append(bm_prism([(q.x, q.y, LOW_Z[0] - 1) for q in corners], (0, 0, PLATE_T + 2)))
+    for L in TAB_L:                                                                             # the two flange screws
+        q = c + t * L
+        low_cuts.append(hole_pts(q.x, q.y, LOW_Z[0] - 1, LOW_Z[1] + 1, HOLE["screw"]))
+for i, deg in enumerate((30, 150, 210, 330)):                                                   # M3 clearance holes for the standoff screws
+    a = radians(deg)
+    low_cuts.append(hole_pts(STANDOFF_AT * cos(a), STANDOFF_AT * sin(a), LOW_Z[0] - 1, LOW_Z[1] + 1, HOLE["m3_clear"]))
 lower = part("Lower plate", bm_prism(rounded_hex_pts(R, RC, LOW_Z[0]), (0, 0, PLATE_T)), M_PLATE, cuts=low_cuts)
 top_cuts = [tri_cut(cx, cy, 10, rot, TOP_Z[0] - 1, TOP_Z[1] + 1) for cx, cy, rot in ((-42, 28, 90), (42, 28, 90), (-42, -28, 270), (42, -28, 270))]
+for deg in (30, 150, 210, 330):
+    top_cuts.append(hole_pts(STANDOFF_AT * cos(radians(deg)), STANDOFF_AT * sin(radians(deg)), TOP_Z[0] - 1, TOP_Z[1] + 1, HOLE["m3_clear"]))
 top = part("Top plate", bm_prism(rounded_hex_pts(R, RC, TOP_Z[0]), (0, 0, PLATE_T)), M_PLATE, cuts=top_cuts)
 for i, deg in enumerate((30, 150, 210, 330)):           # none at the front and rear: the laser and the cells need that room
     a = radians(deg)
     c = Vector((STANDOFF_AT * cos(a), STANDOFF_AT * sin(a), 0))
-    part(f"Standoff {i + 1}", bm_cyl(STANDOFF_R, (c.x, c.y, LOW_Z[1] - 1), (c.x, c.y, TOP_Z[0] + 1), 24), M_SHELL)
+    part(f"Standoff {i + 1}", bm_cyl(STANDOFF_R, (c.x, c.y, LOW_Z[1] - 1), (c.x, c.y, TOP_Z[0] + 1), 24), M_SHELL,
+         cuts=[hole_pts(c.x, c.y, LOW_Z[1] - 2, TOP_Z[0] + 2, HOLE["m3_tap"], 16)])
 
 # display bezel (ring in front of the display) and its stand, XIAO tower
 bezel_ob = to_obj("Display bezel", bm_cyl(21.0, (0, 0, 0.1), (0, 0, 3.1), 64), C_PRINT, M_SHELL, DF)
@@ -431,21 +472,35 @@ def blade_outline():
 
 
 BLADE_POLY = blade_outline()
-FEMUR_POLY = [(70, 42), (132, 50), (132, 76), (120, 76), (116, 106), (106, 76), (70, 72)]    # link plate with its ear
+FEMUR_POLY = [(66, 42), (148, 50), (148, 76), (120, 76), (116, 106), (106, 76), (66, 72)]    # link plate with its ear
 LEG_PARTS = {}
 for k in K:
     u, t, _ = leg_axes(k)
     pc = Vector((0, 0, 0)) + u * SHAFT_R
-    base = bm_prism([(pc + u * a + t * b).to_tuple()[:2] + (35.6,) for a, b in ((-12, -14.65), (41, -14.65), (41, 14.65), (-12, 14.65))], (0, 0, 3.0))
-    side_poly = [(70, 35.6), (99, 35.6), (99, 72), (70, 72)]
+    base = bm_prism([(pc + u * a + t * b).to_tuple()[:2] + (BASE_Z0,) for a, b in ((-14, -14.65), (53, -14.65), (53, 14.65), (-14, 14.65))], (0, 0, PL_T))
+    side_poly = [(66, BASE_Z0), (104, BASE_Z0), (104, 72), (66, 72)]
     sides = [plate_rz(k, side_poly, SIDE_IN * s_ if s_ > 0 else -SIDE_IN - PL_T, PL_T) for s_ in (1, -1)]
-    fem_c = LP(k, FEMUR[0], FEMUR[1], 0)
-    cut_b = bm_cyl(6.6, tuple(fem_c + t * (SIDE_IN - 1)), tuple(fem_c + t * (SIDE_IN + PL_T + 1)), 32)
-    bracket = part(f"Hip bracket {k}", base, M_SHELL, adds=sides, cuts=[cut_b])
-    tib_c = LP(k, TIBIA[0], TIBIA[1], 0)
-    cut_f = bm_cyl(6.6, tuple(tib_c + t * (F_T0 - 1)), tuple(tib_c + t * (F_T0 + PL_T + 1)), 32)
-    flink = part(f"Femur plate {k}", plate_rz(k, FEMUR_POLY, F_T0, PL_T), M_PLATE, cuts=[cut_f])
-    blade = part(f"Blade {k}", plate_rz(k, BLADE_POLY, B_T0, PL_T), M_BLADE)
+    # cuts: the coxa horn's screws through the base, and the femur servo's cutout and flange screws in the +t side plate
+    cuts = [hole_pts(pc.x, pc.y, BASE_Z0 - 1, BASE_Z0 + PL_T + 1, HOLE["horn_center"])]
+    for a in (45, 135, 225, 315):
+        q = pc + (u * cos(radians(a)) + t * sin(radians(a))) * HOLE["horn_ring_r"]
+        cuts.append(hole_pts(q.x, q.y, BASE_Z0 - 1, BASE_Z0 + PL_T + 1, HOLE["horn_ring"], 12))
+    fz = FEMUR[1]
+    cuts.append(rz_prism(k, FEMUR[0] - SERVO["shaft_from_end"] - CLR, FEMUR[0] + SERVO["L"] - SERVO["shaft_from_end"] + CLR,
+                         fz - SERVO["W"] / 2 - CLR, fz + SERVO["W"] / 2 + CLR, SIDE_IN - 1, PL_T + 2))
+    for L in TAB_L:
+        cuts.append(lcyl_t(k, FEMUR[0] + L, fz, SIDE_IN - 1, SIDE_IN + PL_T + 1, HOLE["screw"], 12))
+    bracket = part(f"Hip bracket {k}", base, M_SHELL, adds=sides, cuts=cuts)
+    # femur link plate: the femur horn's screws, the tibia servo's cutout and flange screws
+    fcuts = horn_pattern_plane(k, FEMUR[0], FEMUR[1], F_T0 - 1, F_T0 + PL_T + 1)
+    tz = TIBIA[1]
+    fcuts.append(rz_prism(k, TIBIA[0] - SERVO["shaft_from_end"] - CLR, TIBIA[0] + SERVO["L"] - SERVO["shaft_from_end"] + CLR,
+                          tz - SERVO["W"] / 2 - CLR, tz + SERVO["W"] / 2 + CLR, F_T0 - 1, PL_T + 2))
+    for L in TAB_L:
+        fcuts.append(lcyl_t(k, TIBIA[0] + L, tz, F_T0 - 1, F_T0 + PL_T + 1, HOLE["screw"], 12))
+    flink = part(f"Femur plate {k}", plate_rz(k, FEMUR_POLY, F_T0, PL_T), M_PLATE, cuts=fcuts)
+    blade = part(f"Blade {k}", plate_rz(k, BLADE_POLY, B_T0, PL_T), M_BLADE,
+                 cuts=horn_pattern_plane(k, TIBIA[0], TIBIA[1], B_T0 - 1, B_T0 + PL_T + 1))
     LEG_PARTS[k] = (bracket, flink, blade)
 
 # ----------------------------------------------------------------------------------
@@ -873,6 +928,106 @@ def set_viewports():
         o.select_set(False)
 
 
+
+# ----------------------------------------------------------------------------------
+# 11. Print-ready export: every part lying in its best printing position, plus a fit-test coupon
+# ----------------------------------------------------------------------------------
+BED = (340.0, 320.0, 340.0)        # Bambu Lab H2S build volume
+
+
+def tri_mesh(ob):
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    me.calc_loop_triangles()
+    M = ob.matrix_world
+    verts = [tuple(M @ v.co) for v in me.vertices]
+    tris = [tuple(t.vertices) for t in me.loop_triangles]
+    ev.to_mesh_clear()
+    return verts, tris
+
+
+def orient_for_print(verts):
+    """Thin plates lie flat (thinnest direction up, longest along X); thick parts stay as assembled. Returns verts, note."""
+    import numpy as np
+    A = np.array(verts)
+    c = A.mean(axis=0)
+    w, vecs = np.linalg.eigh(np.cov((A - c).T))
+    ax = vecs[:, ::-1].T                      # rows: longest, middle, shortest principal direction
+    ext = [float(((A - c) @ a).max() - ((A - c) @ a).min()) for a in ax]
+    if ext[2] <= 6.0:
+        R = np.array([ax[0], ax[1], ax[2]])
+        if np.linalg.det(R) < 0:
+            R[1] = -R[1]
+        B = (A - c) @ R.T
+        note = "laid flat (thin direction up)"
+    else:
+        B = A - c
+        note = "as assembled (base down)"
+    B -= B.min(axis=0)
+    return [tuple(v) for v in B], note, [round(float(x), 1) for x in B.max(axis=0)]
+
+
+def write_stl_raw(path, verts, tris, label):
+    with open(path, "wb") as f:
+        hdr = label.encode()[:79]
+        f.write(hdr + b" " * (80 - len(hdr)))
+        f.write(struct.pack("<I", len(tris)))
+        for a, b, c in tris:
+            va, vb, vc = Vector(verts[a]), Vector(verts[b]), Vector(verts[c])
+            n = (vb - va).cross(vc - va)
+            n = n.normalized() if n.length > 0 else n
+            f.write(struct.pack("<3f", *n))
+            for v in (va, vb, vc):
+                f.write(struct.pack("<3f", *v))
+            f.write(b"\0\0")
+
+
+def fit_coupon():
+    """A 3 mm plate with the same cutouts and holes as the real parts, each in several sizes, to print and test first."""
+    W_, D_ = 132.0, 76.0
+    base = bm_box((0, 0, 0), (W_, D_, PLATE_T))
+    cuts = []
+    for i, c in enumerate((0.2, 0.3, 0.4, 0.5)):                          # servo case cutouts, clearance per side
+        x0 = 8 + i * 31.0
+        l, w = SERVO["L"] + 2 * c, SERVO["W"] + 2 * c
+        cuts.append(bm_box((x0, 55 - w / 2, -1), (x0 + l, 55 + w / 2, PLATE_T + 1)))
+        for d in range(i + 1):                                            # i + 1 marker dots above each cutout
+            cuts.append(bm_cyl(0.8, (x0 + 3 + d * 3.5, 67, -1), (x0 + 3 + d * 3.5, 67, PLATE_T + 1), 12))
+    for i, r in enumerate((6.2, 6.6, 7.0)):                               # servo boss holes: radius 6.6 is the design value
+        cuts.append(bm_cyl(r, (20 + i * 32, 32, -1), (20 + i * 32, 32, PLATE_T + 1), 32))
+    for gi, radii in enumerate(((0.8, 0.9, 1.0), (1.6, 1.7, 1.8), (1.2, 1.3, 1.4), (1.6, 1.75, 1.9))):   # flange pilots, M3 clearance, M3 tap, horn centre
+        for i, r in enumerate(radii):
+            x = 12 + gi * 30 + i * 8
+            cuts.append(bm_cyl(r, (x, 10, -1), (x, 10, PLATE_T + 1), 20))
+    return base, cuts
+
+
+def export_print_ready(folder):
+    folder = os.path.abspath(folder)
+    os.makedirs(folder, exist_ok=True)
+    for f in os.listdir(folder):
+        if f.endswith(".stl"):
+            os.remove(os.path.join(folder, f))
+    info = {}
+    for ob in PRINTED:
+        verts, tris = tri_mesh(ob)
+        v2, note, size = orient_for_print(verts)
+        name = ob.name.lower().replace(" ", "_") + ".stl"
+        write_stl_raw(os.path.join(folder, name), v2, tris, "Jarvis hexapod " + ob.name)
+        info[name] = dict(size_mm=size, orientation=note, fits_h2s_bed=bool(size[0] <= BED[0] and size[1] <= BED[1] and size[2] <= BED[2]))
+    base, cuts = fit_coupon()
+    ob = to_obj("Fit test coupon", base, C_REF)
+    cutters = [to_obj(f"coupon cut {i}", b, C_REF) for i, b in enumerate(cuts)]
+    for ct in cutters:
+        boolean(ob, f"cut {ct.name}", 'DIFFERENCE', ct)
+    verts, tris = tri_mesh(ob)
+    write_stl_raw(os.path.join(folder, "00_servo_fit_test_coupon.stl"), verts, tris, "Jarvis hexapod fit test coupon")
+    info["00_servo_fit_test_coupon.stl"] = dict(size_mm=[round(max(v[i] for v in verts), 1) for i in range(3)], orientation="flat", fits_h2s_bed=True)
+    for o in cutters + [ob]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    return info
+
+
 report = {}
 if ARGS.check:
     report = run_checks()
@@ -884,13 +1039,15 @@ if ARGS.stl:
     for ob in PRINTED:
         write_stl(os.path.join(ARGS.stl, ob.name.lower().replace(" ", "_") + ".stl"), ob)
     report["stl_files"] = len(os.listdir(ARGS.stl))
+if ARGS.print_dir:
+    report["print_ready"] = export_print_ready(ARGS.print_dir)
 if ARGS.render:
     report["renders"] = render_views(ARGS.render)
 set_pose()
 set_viewports()
 if ARGS.out:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ARGS.out))
-    report["saved"] = os.path.abspath(ARGS.out)
+    report["saved"] = os.path.basename(ARGS.out)   # file name only, never the full path on this machine
 if ARGS.report:
     with open(ARGS.report, "w") as f:
         json.dump(report, f, indent=1)

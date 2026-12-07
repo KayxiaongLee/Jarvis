@@ -957,7 +957,7 @@ set_pose()
 set_viewports()
 if ARGS.out:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ARGS.out))
-    report["saved"] = os.path.abspath(ARGS.out)
+    report["saved"] = os.path.basename(ARGS.out)   # file name only, never the full path on this machine
 if ARGS.report:
     with open(ARGS.report, "w") as f:
         json.dump(report, f, indent=1)
