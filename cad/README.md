@@ -1,4 +1,6 @@
-# Jarvis's body in Blender
+# Jarvis's body in Blender (two-legged design, dropped)
+
+> **Dropped on 7 December 2026.** This is the model of the two-legged design. The six-legged design replaced it: see [README-hexapod.md](README-hexapod.md). It is kept as a record.
 
 A 3D model of the walking body described in [docs/BODY.md](../docs/BODY.md): the 14 printed parts, plus stand-ins for every bought part at its listed size. All sizes are in millimetres.
 

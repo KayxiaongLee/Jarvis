@@ -203,6 +203,14 @@ Written 4 December 2026. This is the starting design. Update it as the benchmark
   - `firmware/jarvis-xiao-s3-sense/jarvis_eyes.h` replaces XiaoZhi's emoji faces with the laptop face window's eyes, scaled to 240 px and drawn with plain LVGL objects (about 30 updates a second). Dark theme, so the eyes sit on black; the status text and subtitles stay.
   - States come from XiaoZhi's status (listening, speaking, standby) plus a "thinking" emotion from the bridge; moods arrive as their own names ("curious" is no longer sent as XiaoZhi's "thinking" face).
   - Built (26% of the app slot still free), flashed, booted without errors; Kaylum checked it on the screen and it looks right.
+- **7 Dec 2026: the body is now a six-legged walker, not the two-legged one below.** Design: [BODY-v2.md](BODY-v2.md); parts and what each does: [PARTS-v2.md](PARTS-v2.md). It is built in two stages: an open frame first to test the mechanics, then an enclosed version. The 3D models are in [cad/](../cad/README-hexapod.md). The pin assignments below still hold, because the legs run through two servo boards on the same two I2C pins. One difference: the amplifier is powered from the hexapod's 5 V logic regulator rather than straight from the battery.
+- **6 Dec 2026: two-legged body design drafted, then dropped on 7 Dec (kept for reference): [BODY.md](BODY.md).**
+  - **Shape:** a walking desk robot about 20 cm tall.
+  - **Servos (7, through a PCA9685 servo board):** 4 in the legs (Otto's layout, so XiaoZhi's `otto-robot` moves can be reused), 1 per arm, and 1 in the neck.
+  - **Where things go:** the XIAO stays in the head; the battery, charger, boost board, servo board, amplifier and speaker go in the torso.
+  - **Correction:** the amplifier can't take power from the XIAO's 5V pin, which is dead on battery. It runs from the battery instead (pin table below updated).
+  - **Pins:** D2, D4 and D9 are now used: I2C to the servo board, and the battery level. The microSD card has to come out.
+  - **Edge sensor added (Kaylum's request):** walking is blind, so a VL53L0X laser distance sensor in the front of the pelvis looks 45° down and stops Jarvis before a desk edge or an obstacle. It shares the servo board's I2C wires (address 0x29), so it needs no new pins. Dark or glossy desks may cause false stops; the walking test checks this.
 
 ## The short version
 
@@ -318,6 +326,8 @@ The only thing missing is a speaker. Body v1 and body v2 now both run on this on
 
 ### Shopping list (needed for Phase 6, nothing needed to start)
 
+> **7 Dec 2026:** the hexapod's parts list in [PARTS-v2.md](PARTS-v2.md) replaces this one. (On 6 Dec the two-legged design's list in [BODY.md](BODY.md) had replaced it.) It includes the amplifier and speaker, and swaps the slide switch for a 2-pole rocker switch, because slide switches can't carry the servos' current.
+
 | Part | Purpose |
 |---|---|
 | MAX98357A I2S amplifier module | Drives the speaker from 3 header pins |
@@ -344,8 +354,9 @@ The XIAO has 11 header pins (D0 to D10). The camera and microphone use internal 
 | Amplifier BCLK (Phase 6) | D6 | 43 | |
 | Amplifier LRC (Phase 6) | D7 | 44 | |
 | Amplifier DIN (Phase 6) | D5 | 6 | |
-| Amplifier VIN / GND (Phase 6) | 5V / GND | – | |
-| Spare | D2, D4, D9 | 3, 5, 8 | D9 is shared with the microSD card |
+| Amplifier VIN / GND (Phase 6) | Battery (switched) / GND | – | Not the XIAO's 5V pin: it has no power on battery. See [BODY.md](BODY.md) |
+| Servo board I2C SCL / SDA (body) | D2 / D4 | 3 / 5 | PCA9685; see [BODY.md](BODY.md) |
+| Battery level (body) | D9 | 8 | Shared with the microSD card, so the card comes out |
 
 D6 and D7 are normally the serial port, but this board logs over USB-C, so they are free. The [AI Pin project](https://github.com/idevloop/AI_Pin-Wearable_Voice_Assistant_XIAO_ESP32S3_Sense) used a different, working pin set for the same microphone and amplifier on this board (amplifier on GPIO 43, 5 and 7), which is a useful cross-check.
 

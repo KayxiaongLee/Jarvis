@@ -1,4 +1,6 @@
-# Jarvis's body: design v1
+# Jarvis's body: design v1 (dropped)
+
+> **Dropped on 7 December 2026.** We are building the six-legged design instead: see [BODY-v2.md](BODY-v2.md) and its parts list [PARTS-v2.md](PARTS-v2.md). This document is kept as a record. The pin plan, the power reasoning (battery and servo branches, the dead 5V pin) and the edge-sensor idea carry over to the hexapod.
 
 Written 6 December 2026. This is a proposal. Nothing has been bought or printed yet, and the sizes are targets. A first 3D model, built from the listed part sizes, is in [cad/](../cad/README.md) (7 December). It gets updated once the parts arrive and can be measured.
 
