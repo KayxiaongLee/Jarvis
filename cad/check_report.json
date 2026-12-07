@@ -1,0 +1,294 @@
+{
+ "rest_collisions": [],
+ "printed_parts": {
+  "Torso front": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 32227,
+   "size_mm": [
+    84.0,
+    30.0,
+    82.5
+   ],
+   "mass_g_est": 36.0
+  },
+  "Torso back": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 32936,
+   "size_mm": [
+    84.0,
+    30.0,
+    82.5
+   ],
+   "mass_g_est": 36.8
+  },
+  "Shelf": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 8455,
+   "size_mm": [
+    79.2,
+    55.2,
+    4.8
+   ],
+   "mass_g_est": 9.4
+  },
+  "Head front": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 19237,
+   "size_mm": [
+    66.0,
+    24.0,
+    74.4
+   ],
+   "mass_g_est": 21.5
+  },
+  "Head back": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 20272,
+   "size_mm": [
+    66.0,
+    24.0,
+    74.4
+   ],
+   "mass_g_est": 22.6
+  },
+  "Display ring": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 1110,
+   "size_mm": [
+    50.0,
+    2.0,
+    40.0
+   ],
+   "mass_g_est": 1.2
+  },
+  "Arm L": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9247,
+   "size_mm": [
+    14.0,
+    14.0,
+    58.0
+   ],
+   "mass_g_est": 5.2
+  },
+  "Arm R": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 9247,
+   "size_mm": [
+    14.0,
+    14.0,
+    58.0
+   ],
+   "mass_g_est": 5.2
+  },
+  "Leg L": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 4351,
+   "size_mm": [
+    16.6,
+    27.1,
+    28.6
+   ],
+   "mass_g_est": 4.9
+  },
+  "Leg cap L": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 569,
+   "size_mm": [
+    16.2,
+    26.7,
+    2.0
+   ],
+   "mass_g_est": 0.6
+  },
+  "Foot L": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 8948,
+   "size_mm": [
+    28.0,
+    53.0,
+    30.0
+   ],
+   "mass_g_est": 5.0
+  },
+  "Leg R": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 4351,
+   "size_mm": [
+    16.6,
+    27.1,
+    28.6
+   ],
+   "mass_g_est": 4.9
+  },
+  "Leg cap R": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 569,
+   "size_mm": [
+    16.2,
+    26.7,
+    2.0
+   ],
+   "mass_g_est": 0.6
+  },
+  "Foot R": {
+   "tris": null,
+   "nonmanifold_edges": 0,
+   "volume_mm3": 8948,
+   "size_mm": [
+    28.0,
+    53.0,
+    30.0
+   ],
+   "mass_g_est": 5.0
+  }
+ },
+ "mass_g_est": 368,
+ "cog_mm": [
+  -0.3,
+  -1.5,
+  89.5
+ ],
+ "support_area_mm": {
+  "x": [
+   -35.0,
+   35.0
+  ],
+  "y": [
+   -30.0,
+   23.0
+  ]
+ },
+ "cog_margin_mm": {
+  "front": 28.5,
+  "back": 24.5,
+  "side": 34.7
+ },
+ "ankle_torque_kgcm_one_foot": 0.77,
+ "range_of_motion": {
+  "neck": {
+   "tested": [
+    -70,
+    70
+   ],
+   "collisions": []
+  },
+  "shoulderL": {
+   "tested": [
+    -150,
+    30
+   ],
+   "collisions": []
+  },
+  "ankleL": {
+   "tested": [
+    -30,
+    30
+   ],
+   "collisions": []
+  },
+  "shoulderR": {
+   "tested": [
+    -150,
+    30
+   ],
+   "collisions": []
+  },
+  "ankleR": {
+   "tested": [
+    -30,
+    30
+   ],
+   "collisions": []
+  },
+  "hips": {
+   "tested": [
+    -30,
+    30
+   ],
+   "collisions": [
+    {
+     "angle": -30,
+     "mode": "opposite",
+     "hits": [
+      [
+       "Foot L",
+       "Foot R"
+      ]
+     ]
+    },
+    {
+     "angle": -25,
+     "mode": "opposite",
+     "hits": [
+      [
+       "Foot L",
+       "Foot R"
+      ]
+     ]
+    },
+    {
+     "angle": 20,
+     "mode": "opposite",
+     "hits": [
+      [
+       "Foot L",
+       "Foot R"
+      ]
+     ]
+    },
+    {
+     "angle": 25,
+     "mode": "opposite",
+     "hits": [
+      [
+       "Foot L",
+       "Foot R"
+      ]
+     ]
+    },
+    {
+     "angle": 30,
+     "mode": "opposite",
+     "hits": [
+      [
+       "Foot L",
+       "Foot R"
+      ]
+     ]
+    }
+   ]
+  },
+  "walking_poses": {
+   "collisions": []
+  }
+ },
+ "edge_sensor": {
+  "height_mm": 56.2,
+  "beam_hits_desk_y": -80.6,
+  "ahead_of_torso_mm": 50.6,
+  "ahead_of_toes_mm": 50.6,
+  "beam_length_mm": 79.5
+ },
+ "overall_mm": {
+  "height": 201.4,
+  "torso": [
+   84,
+   60,
+   80
+  ]
+ }
+}
